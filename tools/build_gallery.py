@@ -25,6 +25,7 @@ for adult, folder in ((False, src), (True, os.path.join(src, '18+'))):
         big = im.copy(); big.thumbnail((1800, 1800)); big.save(os.path.join(out, base + '.jpg'), quality=84, optimize=True)
         th = im.copy(); th.thumbnail((500, 500)); th.save(os.path.join(out, base + '-t.jpg'), quality=80, optimize=True)
         title = re.sub(r'[_]+', ' ', os.path.splitext(name)[0]).strip()
+        if re.match(r'^([0-9A-Fa-f-]{36}|IMG \d+)$', title): title = ''
         items.append({'src': 'assets/img/gallery/%s.jpg' % base, 'thumb': 'assets/img/gallery/%s-t.jpg' % base, 'title': title, 'adult': adult})
 with open(os.path.join(root, 'js/data/gallery.js'), 'w', encoding='utf8') as f:
     f.write('window.GALLERY = ' + json.dumps(items, ensure_ascii=False, indent=1) + ';\n')

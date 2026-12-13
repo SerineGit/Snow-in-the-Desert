@@ -130,7 +130,7 @@ function gallery(){
   h+='<div class="gal" id="gal"></div>';
   if(adult.length)h+='<div class="prose"><h2>18+</h2><div class="note">Раздел содержит откровенные изображения и скрыт по умолчанию. Нажимая кнопку, вы подтверждаете, что вам есть 18 лет.</div><p><button class="chip" id="adultBtn">'+(adultOk?'Скрыть 18+':'Мне есть 18, показать')+'</button></p></div><div class="gal" id="galA"></div>';
   APP.innerHTML=h;
-  function fill(el,list){list.forEach(function(g){var a=document.createElement('a');a.href=g.src;a.className='gi';a.title=g.title;var im=new Image();im.src=g.thumb;im.alt=g.title;im.loading='lazy';a.appendChild(im);var c=document.createElement('span');c.textContent=g.title;a.appendChild(c);a.onclick=function(e){e.preventDefault();lightbox(g);};el.appendChild(a);});}
+  function fill(el,list){list.forEach(function(g){var a=document.createElement('a');a.href=g.src;a.className='gi';a.title=g.title;var im=new Image();im.src=g.thumb;im.alt=g.title||'Иллюстрация';im.loading='lazy';a.appendChild(im);if(g.title){var c=document.createElement('span');c.textContent=g.title;a.appendChild(c);}a.onclick=function(e){e.preventDefault();lightbox(g);};el.appendChild(a);});}
   fill(document.getElementById('gal'),norm);
   var ga=document.getElementById('galA');
   function drawA(){ga.innerHTML='';if(adultOk)fill(ga,adult);var b=document.getElementById('adultBtn');if(b)b.textContent=adultOk?'Скрыть 18+':'Мне есть 18, показать';}
