@@ -27,6 +27,7 @@ function flat(b){if(typeof b==='string')return b;if(Array.isArray(b))return b.jo
 
 var TABS=[
  {id:'mir',short:'Мир',title:'Общие сведения',type:'page',page:'mir',c:'#8f2a31'},
+ {id:'mify',short:'Мифы',title:'Мифы и вера',type:'page',page:'mify',c:'#7a4a8a'},
  {id:'lands',short:'Земли',title:'Земли',type:'lands',c:'#b07a2c'},
  {id:'volki',short:'Волки',title:'Волки',type:'page',page:'volki',c:'#37676a'},
  {id:'metki',short:'Метки',title:'Метки',type:'page',page:'metki',c:'#6b3a62'},
