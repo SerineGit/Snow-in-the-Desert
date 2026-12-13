@@ -84,7 +84,8 @@ function chapterHTML(){
     h+='<header class="chap">'+(land?'<button class="back" data-back="1">‹ Все земли</button>':'<div class="kick">Книга мира</div>')+'<h1>'+esc(P.title)+'</h1>'+orn()+'</header>';
     if(land)h+='<figure class="plate"><img src="assets/img/lands/'+st.pid+'.jpg" alt=""></figure>';
     h+='<p class="lead">'+t(P.lead).h+'</p>';
-    P.sections.forEach(function(s,i){h+='<h2 data-sec="'+i+'">'+esc(s.t)+'</h2>'+s.b.map(block).join('');});
+    if(P.sections.length>2)h+='<nav class="toc" aria-label="Оглавление"><div class="toch">Оглавление</div>'+P.sections.map(function(s,i){return '<button data-jump="'+i+'"><span>'+esc(s.t)+'</span><i></i></button>';}).join('')+'</nav>';
+    P.sections.forEach(function(s,i){h+='<h2 data-sec="'+i+'">'+esc(s.t)+(i>0&&P.sections.length>2?'<button class="tocb" data-top="1">к оглавлению ↑</button>':'')+'</h2>'+s.b.map(block).join('');});
     h+='<div class="fin" aria-hidden="true">❦</div>';
   }else if(T.type==='lands'){
     h='<header class="chap"><div class="kick">Книга мира</div><h1>Земли</h1>'+orn()+'</header><p class="lead">Четыре земли и город-граница между ними. Выберите любую, чтобы читать о ней подробно.</p><div class="landlist">'+
@@ -98,7 +99,7 @@ function chapterHTML(){
     h='<header class="chap"><div class="kick">Книга мира</div><h1>Галерея</h1>'+orn()+'</header><p class="lead">Иллюстрации к миру книги. Нажмите на картинку, чтобы открыть её крупно.</p>';
     var ad=(window.GALLERY||[]).filter(function(g){return g.adult;}).length;
     if(ad)h+='<div class="adgate"><b>18+</b><p>Откровенные изображения скрыты. Кнопка подтверждает, что вам есть 18 лет.</p><button class="chipb" id="adB">'+(st.adult?'Скрыть 18+':'Мне есть 18, показать')+'</button></div>';
-    h+='<div class="gmas" id="gmas"></div>';
+    h+='<nav class="toc" id="gtoc" aria-label="Оглавление"><div class="toch">Оглавление</div></nav><div class="gmas" id="gmas"></div>';
   }
   return h;
 }
@@ -115,11 +116,15 @@ function fillLists(){
   var gm=$('#gmas',fi);
   if(gm){
     var SETS=[['nia','Ниа'],['amira','Амира'],['calm','Вместе: тихие дни'],['plot','Вместе: события'],['love','Вместе: нежность'],['adult','18+']];
-    var n=0;
+    var n=0,n0=0;
     SETS.forEach(function(S){
       var list=(window.GALLERY||[]).filter(function(g){return (g.cat||(g.adult?'adult':'love'))===S[0]&&(st.adult||!g.adult);});
       if(!list.length)return;
-      var hd=document.createElement('div');hd.className='agh';hd.textContent=S[1];gm.appendChild(hd);
+      var hd=document.createElement('div');hd.className='agh';hd.setAttribute('data-sec',n0);hd.appendChild(document.createTextNode(S[1]));
+      if(n0>0){var tb=document.createElement('button');tb.className='tocb';tb.setAttribute('data-top','1');tb.textContent='к оглавлению ↑';hd.appendChild(tb);}
+      gm.appendChild(hd);
+      var gt=$('#gtoc',fi);if(gt){var jb=document.createElement('button');jb.setAttribute('data-jump',n0);jb.innerHTML='<span>'+S[1]+'</span><i></i>';gt.appendChild(jb);}
+      n0++;
       var set=document.createElement('div');set.className='gset';
       list.forEach(function(g){
         var a=document.createElement('a');a.href=g.src;a.className='ph p'+(n%4);
@@ -157,7 +162,7 @@ function paginate(keep,sec){
   var run=function(){
     var n=Math.max(1,Math.round((fi.scrollWidth+geo.gap)/geo.pitch));
     st.pages=n;st.spreads=Math.ceil(n/st.cols);
-    if(sec>0){var hd=fi.querySelector('h2[data-sec="'+sec+'"]');if(hd){st.sp=Math.floor(Math.floor(hd.offsetLeft/geo.pitch)/st.cols);}}
+    if(sec>0){var hd=fi.querySelector('[data-sec="'+sec+'"]');if(hd){st.sp=Math.floor(Math.floor(hd.offsetLeft/geo.pitch)/st.cols);}}
     if(st.sp==='last')st.sp=st.spreads-1;
     if(!keep&&!(sec>0))st.sp=st.sp==='last'?st.spreads-1:st.sp;
     st.sp=Math.max(0,Math.min(st.spreads-1,st.sp));
@@ -341,6 +346,8 @@ function onClick(e){
   if(b.hasAttribute('data-land')){gotoTab(LT(),{pid:b.getAttribute('data-land'),force:true});return;}
   if(b.hasAttribute('data-back')){gotoTab(LT(),{pid:'lands',force:true,instant:true});return;}
   if(b.hasAttribute('data-map')){hooks.openMap&&hooks.openMap();return;}
+  if(b.hasAttribute('data-jump')){var j=+b.getAttribute('data-jump');if(j>0)paginate(false,j);else{st.sp=0;paginate(false);}return;}
+  if(b.hasAttribute('data-top')){st.sp=0;paginate(false);return;}
   if(b.hasAttribute('data-g')){st.grp=b.getAttribute('data-g');st.sp=0;paginate(false);return;}
   if(b.hasAttribute('data-c')){openChar(b.getAttribute('data-c'),b);return;}
   if(b.id==='adB'){st.adult=!st.adult;paginate(true);return;}
