@@ -47,8 +47,8 @@ let dust,candle;
 let pageTexA,pageTexL;
 
 async function build(){
-  const [imgCover,imgTable,imgParch,imgMap]=await Promise.all([
-    loadImg('assets/img/book/cover.jpg'),loadImg('assets/img/book/table.jpg'),loadImg('assets/img/parchment.jpg'),loadImg('assets/img/map/world-map-small.jpg')]);
+  const [imgCover,imgTable,imgParch,imgMap,imgPR,imgPL]=await Promise.all([
+    loadImg('assets/img/book/cover.jpg'),loadImg('assets/img/book/table.jpg'),loadImg('assets/img/parchment.jpg'),loadImg('assets/img/map/world-map-small.jpg'),loadImg('assets/img/book/page-r.jpg'),loadImg('assets/img/book/page-l.jpg')]);
   try{await Promise.race([Promise.all([document.fonts.load('120px Ruslan','Снег в пустыне'),document.fonts.load('40px "Alegreya SC"','Карта')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
 
   /* стол */
@@ -86,9 +86,9 @@ async function build(){
     const g=x.createLinearGradient(gx,0,mirror?CW-CW*.2:CW*.2,0);g.addColorStop(0,'rgba(40,22,8,.55)');g.addColorStop(1,'rgba(40,22,8,0)');x.fillStyle=g;x.fillRect(0,0,CW,CH);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
   }
-  pageTexA=pageTex(false);pageTexL=pageTex(true);
-  const pageTop=new THREE.MeshBasicMaterial({map:pageTexA,color:0xf4ead6});
-  const pageTopL=new THREE.MeshBasicMaterial({map:pageTexL,color:0xf4ead6});
+  pageTexA=tex(imgPR);pageTexL=tex(imgPL);pageTexA.anisotropy=8;pageTexL.anisotropy=8;
+  const pageTop=new THREE.MeshBasicMaterial({map:pageTexA});
+  const pageTopL=new THREE.MeshBasicMaterial({map:pageTexL});
   /* обрез страниц */
   const eg=cnv(64,256),ex=eg.getContext('2d');ex.fillStyle='#e6d5ae';ex.fillRect(0,0,64,256);
   for(let i=0;i<256;i+=3){ex.fillStyle='rgba(120,90,50,'+(.1+Math.random()*.2)+')';ex.fillRect(0,i,64,1);}
@@ -240,10 +240,10 @@ function startFlip(dir,delay,done){
   const w=W-.1,seg=16;
   const geo=new THREE.PlaneGeometry(w,H-.1,seg,1);geo.rotateX(-Math.PI/2);geo.translate(w/2,0,0);
   const base=geo.attributes.position.array.slice();
-  const m1=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:pageTexA,color:0xf4ead6,side:THREE.FrontSide}));
-  const m2=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:pageTexA,color:0xe9dcc2,side:THREE.BackSide}));
+  const m1=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:pageTexA,side:THREE.FrontSide}));
+  const m2=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:pageTexA,color:0xeee6d6,side:THREE.BackSide}));
   const g=new THREE.Group();g.add(m1,m2);g.visible=false;flipLayer.add(g);
-  flips.push({g,geo,base,dir,t0:performance.now()+delay,dur:STATIC?10:720,done,w});
+  flips.push({g,geo,base,dir,t0:performance.now()+delay,dur:STATIC?10:900,done,w});
 }
 function updateFlips(now){
   for(let i=flips.length-1;i>=0;i--){

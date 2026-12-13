@@ -40,7 +40,7 @@ var LANDS=['sever','yug','zapad','vostok','isapir'];
 var LANDNAME={sever:['Север','Вельмарк'],yug:['Юг','Кадар-Ашфар'],zapad:['Запад','Харгун'],vostok:['Восток','Эйрвен'],isapir:['Исапир','на границе двух земель']};
 var hooks={},root,fv,fi,cardsEl,cardsBox,tabsEl;
 var st={tab:0,pid:'mir',grp:'all',adult:false,sp:0,spreads:1,pages:1,cols:2};
-var busy=false,cards=[];
+var busy=false,cards=[],turned=false;
 function mob(){return document.body.classList.contains('mob');}
 
 /* ---------- картинки ---------- */
@@ -53,7 +53,7 @@ function imgFor(base,label,cls){
 function mount(opts){
   hooks=opts||{};
   root=$('#reader');cardsEl=$('#cards');
-  root.innerHTML='<div class="rh L" id="rhL"></div><div class="rh R" id="rhR"></div><div class="fv" id="fv"><div class="fi" id="fi"></div></div><div class="fo L" id="foL"></div><div class="fo R" id="foR"></div><button class="curl l" id="curlL" aria-label="Предыдущая страница"><i></i></button><button class="curl r" id="curlR" aria-label="Следующая страница"><i></i></button><nav class="tabs" id="tabs" aria-label="Закладки"></nav>';
+  root.innerHTML='<div class="rh L" id="rhL"></div><div class="rh R" id="rhR"></div><div class="fv" id="fv"><div class="fi" id="fi"></div></div><div class="fo L" id="foL"></div><div class="fo R" id="foR"></div><div class="turnhint" id="turnhint" aria-hidden="true"></div><button class="curl l" id="curlL" aria-label="Предыдущая страница"><i></i></button><button class="curl r" id="curlR" aria-label="Следующая страница"><i></i></button><nav class="tabs" id="tabs" aria-label="Закладки"></nav>';
   fv=$('#fv');fi=$('#fi');tabsEl=$('#tabs');
   cardsEl.innerHTML='<div class="cback"></div><div class="cbox"></div>';cardsBox=$('.cbox',cardsEl);
   $('.cback',cardsEl).onclick=popCard;
@@ -126,7 +126,7 @@ function relayout(){ /* размеры полей по размеру разво
   var b=root.getBoundingClientRect();if(!b.width)return;
   var cols=mob()?1:2;st.cols=cols;
   var w=b.width,h=b.height,leaf=cols===2?w/2:w;
-  var mo=cols===2?leaf*.105:leaf*.09,mi=cols===2?leaf*.085:leaf*.09,mt=h*(cols===2?.095:.075),mb=h*(cols===2?.115:.1);
+  var mo=cols===2?leaf*.125:leaf*.1,mi=cols===2?leaf*.105:leaf*.1,mt=h*(cols===2?.125:.09),mb=h*(cols===2?.14:.11);
   var fw=cols===2?w-2*mo:w-2*mo,fh=h-mt-mb;
   var gap=cols===2?2*mi:0;
   root.style.setProperty('--mo',mo+'px');root.style.setProperty('--mi',mi+'px');root.style.setProperty('--mt',mt+'px');root.style.setProperty('--mb',mb+'px');
@@ -160,6 +160,7 @@ function applySp(){
   $('#curlL').style.display=(st.sp>0||prevTab()>=0)?'block':'none';
   $('#curlR').style.display=(st.sp<st.spreads-1||nextTab()>=0)?'block':'none';
   fv.classList.remove('in');void fv.offsetWidth;fv.classList.add('in');
+  var th=$('#turnhint');if(th){var more=st.sp<st.spreads-1||nextTab()>=0;var show=more&&!turned&&st.spreads>1;th.textContent=mob()?'Проведите пальцем или нажмите на уголок, чтобы перевернуть страницу':'Нажмите на уголок страницы или стрелку на клавиатуре, чтобы перевернуть страницу';th.classList.toggle('on',show);root.classList.toggle('hinting',show);}
 }
 function nextTab(){for(var i=st.tab+1;i<TABS.length;i++)if(TABS[i].type!=='map')return i;return -1;}
 function prevTab(){for(var i=st.tab-1;i>=0;i--)if(TABS[i].type!=='map')return i;return -1;}
@@ -167,6 +168,7 @@ function prevTab(){for(var i=st.tab-1;i>=0;i--)if(TABS[i].type!=='map')return i;
 /* ---------- листание ---------- */
 function turn(dir){
   if(busy||cards.length)return;
+  turned=true;var th=$('#turnhint');if(th)th.classList.remove('on');root.classList.remove('hinting');
   var n=st.sp+dir;
   if(n<0){var p=prevTab();if(p>=0)gotoTab(p,{last:true});return;}
   if(n>=st.spreads){var q=nextTab();if(q>=0)gotoTab(q);return;}
@@ -253,32 +255,27 @@ function firstSentence(ch){
   return q.length>150?q.slice(0,147).replace(/\s+\S*$/,'')+'…':q;
 }
 function cardHTML(ch){
-  var facts=(ch.facts||[]).slice(0,6).map(function(f){return '<div>'+iconFor(f[0])+'<dt>'+esc(f[0])+'</dt><dd>'+t(f[1]).h.replace(/<span class="wm">✦<\/span> ?/g,'')+'</dd></div>';}).join('');
+  var fl=(ch.facts||[]);
+  var facts=fl.slice(0,5).map(function(f){return '<div><dt>'+esc(f[0])+'</dt><dd><span>'+t(f[1]).h.replace(/<span class="wm">✦<\/span> ?/g,'')+'</span></dd></div>';}).join('');
   var secs=(ch.sections||[]).map(function(s){var b=block(s[1]);return b?'<section><h4>'+esc(s[0])+'</h4>'+b+'</section>':'';}).join('');
-  var rest=(ch.facts||[]).slice(6).map(function(f){return '<section><h4>'+esc(f[0])+'</h4><p>'+t(f[1]).h+'</p></section>';}).join('');
+  var rest=fl.slice(5).map(function(f){return '<section><h4>'+esc(f[0])+'</h4><p>'+t(f[1]).h+'</p></section>';}).join('');
   var q=firstSentence(ch);
-  var seal='<span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M40 8a25 25 0 1 0 17 43A20 20 0 0 1 40 8z" fill="currentColor"/></svg></span>';
-  return '<div class="cflip"><div class="face front"><div class="paper"><div class="fr">'+
-    '<h3>'+esc(ch.name)+'</h3><p class="crole">'+esc(ch.role)+'</p>'+
-    '<div class="cbody"><div class="cportw"><div class="cport"><span class="portslot"></span></div>'+laurel()+'</div><dl class="cfacts">'+facts+'</dl></div>'+
-    (q?'<blockquote class="quote">'+esc(q)+'</blockquote>':'')+
-    '<div class="cfoot"><button class="readb" data-flip="1">Читать досье ›</button><span class="cgrp">'+esc(GROUPS[ch.group]||'')+'</span></div>'+
-    '</div></div>'+seal+'</div>'+
-    '<div class="face rear"><div class="paper"><div class="backp"><h3>'+esc(ch.name)+'</h3><p class="crole">досье</p><div class="bscroll">'+(secs||'<p class="muted">Подробностей пока нет.</p>')+rest+'</div><div class="cfoot"><span class="cgrp"></span><button class="readb" data-flip="1">‹ К лицевой стороне</button></div></div></div></div></div>'+
+  return '<div class="cflip"><div class="face front"><div class="fimg"></div><div class="pslot"></div>'+
+    '<dl class="cfacts">'+facts+'</dl>'+
+    (q?'<blockquote class="quote"><span>'+esc(q)+'</span></blockquote>':'')+
+    '<div class="nm"><h3>'+esc(ch.name)+'</h3><p class="crole">'+esc(ch.role)+'</p><button class="readb" data-flip="1">Читать досье ›</button></div></div>'+
+    '<div class="face rear"><div class="paper"><div class="backp"><h3>'+esc(ch.name)+'</h3><p class="crole">'+esc(GROUPS[ch.group]||'')+'</p><div class="bscroll">'+(secs||'<p class="muted">Подробностей пока нет.</p>')+rest+'</div><div class="cfoot"><button class="readb" data-flip="1">‹ К лицевой стороне</button></div></div></div></div></div>'+
     '<button class="ccl" aria-label="Закрыть досье">×</button>';
 }
 function addCard(ch,fromEl){
   var el=document.createElement('article');el.className='card t-'+ch.group;el.setAttribute('aria-label','Досье: '+ch.name);
   el.innerHTML=cardHTML(ch);
-  var port=$('.cport',el),slot=$('.portslot',el);port.replaceChild(imgFor('assets/img/characters/'+ch.id,ch.name,'pimg'),slot);
+  $('.pslot',el).appendChild(imgFor('assets/img/characters/'+ch.id,ch.name,'pimg'));
   var rot=(Math.random()*5-2.5),dx=(Math.random()*24-12),dy=(Math.random()*16-8);
   var c={id:ch.id,el:el,rot:rot,dx:dx,dy:dy};
   cards.push(c);cardsBox.appendChild(el);
   cardsEl.classList.add('on');document.body.classList.add('card-open');
   sizeCards();layoutCards(true);
-  /* подгонка колонки фактов под высоту */
-  var fc=$('.cfacts',el),k=0;fc.style.fontSize='';var base=parseFloat(getComputedStyle(fc).fontSize);
-  while(fc.scrollHeight>fc.clientHeight+1&&k<14){base-=.5;fc.style.fontSize=base+'px';k++;}
   $('.ccl',el).onclick=popCard;
   el.addEventListener('click',function(e){var b=e.target.closest('[data-flip]');if(b)el.classList.toggle('flipped');});
   var fin=el.style.transform,from='translate(0,0) scale(.3) rotate(-24deg)';
@@ -293,9 +290,9 @@ function addCard(ch,fromEl){
 }
 function sizeCards(){
   if(!cardsBox)return;
-  var b=cardsEl.getBoundingClientRect(),w,h;
-  if(mob()){h=Math.min(b.height*.94,b.width*.96/.72);w=h*.72;}
-  else{h=Math.min(b.height*1.0,780);w=Math.min(h*.72,b.width*.56);h=w/.72;}
+  var b=cardsEl.getBoundingClientRect(),w,h,vw=window.innerWidth,vh=window.innerHeight;
+  if(mob()){h=Math.min(vh*.9,vw*.96/.75);w=h*.75;}
+  else{h=Math.min(vh*.9,880);w=Math.min(h*.75,vw*.8);h=w/.75;}
   cardsBox.style.setProperty('--cw',w+'px');cardsBox.style.setProperty('--ch',h+'px');
 }
 function layoutCards(){
