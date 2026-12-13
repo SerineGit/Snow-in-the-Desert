@@ -78,10 +78,10 @@ function heroScene(){
 }
 function home(){
   var h='<section class="hero">'+heroScene()+'<div class="art" id="hArt"></div><div class="in"><h1><span>Снег</span>в пустыне</h1><p>Энциклопедия мира романа: четыре земли, одна богиня, волки, истинные пары и слова, которых нет ни в одном другом языке.</p><div class="btns"><a class="btn solid" href="#/map">Открыть карту</a><a class="btn" href="#/lands">Земли мира</a></div></div></section>';
-  h+=orn()+'<h2 class="sec-title">Четыре земли</h2><p class="sec-sub">У каждой своя вера в одну богиню, свои деньги и свои законы</p><div class="flags">';
-  [["sever","Север","Вельмарк","Дерево и камень, руны, меха и долгие зимы"],["yug","Юг","Кадар-Ашфар","Золотой огонь, пески, оазисы и Совет двенадцати"],["zapad","Запад","Харгун","Рисовые равнины, шёлк и степь с табунами"],["vostok","Восток","Эйрвен","Семь равных домов, туман и клятвы у камня"]].forEach(function(l){
-    h+='<a class="flag f-'+l[0]+'" href="#/p/'+l[0]+'">'+GLYPH[l[0]]+'<b>'+l[1]+'</b><em>'+l[2]+'</em><span>'+l[3]+'</span></a>';});
-  h+='</div>'+orn()+'<h2 class="sec-title">Содержание</h2><p class="sec-sub">Всё, что известно о мире</p><div class="toc">';
+  h+=orn()+'<h2 class="sec-title rv">Земли мира</h2><p class="sec-sub rv">Четыре земли, одна богиня и город на границе. Наведи на землю, чтобы раскрыть её</p><div class="panels rv" id="panels">';
+  [["sever","Север","Вельмарк","Дерево и камень, руны, меха и долгие зимы"],["yug","Юг","Кадар-Ашфар","Золотой огонь, пески, оазисы и Совет двенадцати"],["zapad","Запад","Харгун","Рисовые равнины, шёлк и степь с табунами"],["vostok","Восток","Эйрвен","Семь равных домов, туман и клятвы у камня"],["isapir","Исапир","общий престол","Город на границе двух земель, где Север встречает Юг"]].forEach(function(l,i){
+    h+='<a class="pn pn-'+l[0]+(i===0?' act':'')+'" href="#/p/'+l[0]+'" style="background-image:url(assets/img/lands/'+l[0]+'.jpg)"><span class="vl">'+l[1]+'</span><div class="tx"><b>'+l[1]+'</b><em>'+l[2]+'</em><span>'+l[3]+'</span><u>Открыть страницу</u></div></a>';});
+  h+='</div>'+orn()+'<h2 class="sec-title rv">Содержание</h2><p class="sec-sub rv">Всё, что известно о мире</p><div class="toc">';
   [["#/p/mir","Мир и вера","Ниссара, четверо детей, Лунные Врата"],["#/map","Карта","Карта мира книги"],["#/p/isapir","Исапир","город на границе двух земель"],["#/p/volki","Волки","альфы, беты, омеги, дары, серебро"],["#/p/metki","Метки","нить, Зов и якорь"],["#/p/yazyki","Языки и слова","словарь выдуманных слов"],["#/p/dengi","Календарь и деньги","луны, дни недели, монеты"],["#/chars","Персонажи","кто есть кто"],["#/gallery","Галерея","иллюстрации"]].forEach(function(r){h+='<a href="'+r[0]+'"><b>'+r[1]+'</b><i></i><span>'+r[2]+'</span></a>';});
   h+='</div>';
   setTimeout(function(){var el=document.getElementById('hArt');if(el)setArt(el,'assets/img/hero.jpg');},0);
@@ -92,8 +92,13 @@ function lands(){
   [["sever","Север","Вельмарк"],["yug","Юг","Кадар-Ашфар"],["zapad","Запад","Харгун"],["vostok","Восток","Эйрвен"]].forEach(function(l){h+='<a class="flag f-'+l[0]+'" href="#/p/'+l[0]+'">'+GLYPH[l[0]]+'<b>'+l[1]+'</b><em>'+l[2]+'</em></a>';});
   return h+'</div><div class="toc"><a href="#/p/isapir"><b>Исапир</b><i></i><span>общий престол Севера и Юга</span></a></div>';
 }
+var PINS=[
+ ["land","Вельмарк","Север",40.5,6.8,"sever"],["land","Кадар-Ашфар","Юг",75.5,73.8,"yug"],["land","Харгун","Запад",7.2,40,"zapad"],["land","Восточный союз","Восток",75.5,25.6,"vostok"],
+ ["city","Фростхолл","замок дома Салхейм",47,14.3,"sever"],["city","Манагард","столица Вельмарка",40.5,21,"sever"],["city","Захерра","столица Юга, дворец Касбор",50.5,52.2,"yug"],["city","Яньмэй","западный город кланов",17.5,44,"zapad"],["city","Эйрдун","главный порт Востока",88,59.8,"vostok"]];
 function mapPage(){
-  return '<div class="pagehead"><h1>Карта мира</h1><p class="lead">Нажмите на карту, чтобы открыть её в полном размере.</p></div><div class="mapframe"><a href="assets/img/map/world-map.jpg" target="_blank" rel="noopener"><img src="assets/img/map/world-map-small.jpg" alt="Карта мира книги"></a></div>';
+  var h='<div class="pagehead"><h1>Карта мира</h1><p class="lead">Наведи на метку, чтобы узнать место, нажми, чтобы открыть страницу земли. Саму карту можно открыть в полном размере.</p></div><div class="mapframe"><div class="mapwrap"><a class="full" href="assets/img/map/world-map.jpg" target="_blank" rel="noopener" title="Открыть карту в полном размере"><img src="assets/img/map/world-map-small.jpg" alt="Карта мира книги"></a>';
+  PINS.forEach(function(p){h+='<a class="pin '+p[0]+'" style="left:'+p[3]+'%;top:'+p[4]+'%" href="#/p/'+p[5]+'"><i></i><span><b>'+p[1]+'</b><small>'+p[2]+'</small></span></a>';});
+  return h+'</div></div>';
 }
 var curGroup='all';
 function chars(){
@@ -167,6 +172,7 @@ function route(){
   else if(r==='gallery')gallery();
   else if(r==='s')search(a);
   else APP.innerHTML=notFound();
+  if(window.FX)FX.after(th);
   Array.prototype.forEach.call(NAV.children,function(el,i){var h=NAVITEMS[i][0];el.className=(h===hash||(h==='#/lands'&&/^#\/p\/(sever|yug|zapad|vostok|isapir)/.test(hash))||(h==='#/chars'&&/^#\/c\//.test(hash)))?'on':'';});
 }
 NAV.innerHTML=NAVITEMS.map(function(n){return '<a href="'+n[0]+'">'+n[1]+'</a>';}).join('');

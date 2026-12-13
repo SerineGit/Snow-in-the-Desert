@@ -7,9 +7,11 @@
 <meta name="description" content="Энциклопедия мира романа «Снег в пустыне»: земли, вера, волки, метки, персонажи, языки и слова.">
 <link rel="preload" href="assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ruslan.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261215">
+<link rel="stylesheet" href="css/style.css?v=20261216">
+<link rel="stylesheet" href="css/skins.css?v=20261216">
 </head>
-<body>
+<body data-skin="night">
+<canvas id="fx" aria-hidden="true"></canvas>
 <header class="top">
   <a class="brand" href="#/"><span class="mk"></span><span><b>Снег в пустыне</b><small>энциклопедия мира</small></span></a>
   <button class="burger" id="burger" aria-label="Меню">☰</button>
@@ -17,16 +19,18 @@
   <form id="searchForm" role="search"><input id="q" type="search" placeholder="Поиск по миру…" autocomplete="off"></form>
 </header>
 <main id="app"></main>
+<div class="skinpick" id="skinpick" role="group" aria-label="Оформление сайта"><span>Оформление</span></div>
 <footer>
   <label class="toggle"><input type="checkbox" id="wikiToggle"> показывать пометки ✦</label>
   <p>✦ — дополнения автора к миру: в тексте книги этого может не быть. Сайт не содержит текста глав.</p>
   <p>© Starki007. Все права на мир, героев и легенды принадлежат автору.</p>
 </footer>
-<script src="js/config.js?v=20261215"></script>
-<script src="js/data/world.js?v=20261215"></script>
-<script src="js/data/lands.js?v=20261215"></script>
-<script src="js/data/characters.js?v=20261215"></script>
-<script src="js/data/gallery.js?v=20261215"></script>
-<script src="js/app.js?v=20261215"></script>
+<script src="js/config.js?v=20261216"></script>
+<script src="js/data/world.js?v=20261216"></script>
+<script src="js/data/lands.js?v=20261216"></script>
+<script src="js/data/characters.js?v=20261216"></script>
+<script src="js/data/gallery.js?v=20261216"></script>
+<script src="js/fx.js?v=20261216"></script>
+<script src="js/app.js?v=20261216"></script>
 </body>
 </html>
