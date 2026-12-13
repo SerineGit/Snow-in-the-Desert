@@ -44,12 +44,12 @@ dl.words dt{font-size:20px;color:var(--gold)}dl.words dd{margin:.2em 0 0}dl.word
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--text);transition:.2s}
 .card:hover{border-color:var(--ice);transform:translateY(-2px);color:var(--text)}
 .card .ph{aspect-ratio:3/4;background:linear-gradient(160deg,#2a1b2e,#12101a);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
 .card .ph .ini{font-size:56px;color:#ffffff33}
 .card .cap{padding:10px 13px}.card .cap b{display:block;font-weight:normal;font-size:18px}.card .cap span{font-size:13.5px;color:var(--mut);line-height:1.3;display:block}
 .char{display:grid;grid-template-columns:300px 1fr;gap:30px;margin-top:20px}
 .char .ph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2a1b2e,#12101a);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
-.char .ph img{width:100%;height:100%;object-fit:cover}.char .ph .ini{font-size:90px;color:#ffffff30}
+.char .ph img{width:100%;height:100%;object-fit:cover;object-position:top}.char .ph .ini{font-size:90px;color:#ffffff30}
 .facts{width:100%;margin-top:14px}
 .map-wrap{margin:20px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.map-wrap img{width:100%;display:block}
 .back{display:inline-block;margin-bottom:6px;color:var(--mut)}
