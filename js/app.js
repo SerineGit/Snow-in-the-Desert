@@ -39,7 +39,7 @@ function notFound(){return '<h1>Такой страницы нет</h1><p><a hre
 function imgBox(cls,base,label){
   var exts=SITE.imageExtensions,i=0,box=document.createElement('div');box.className=cls;
   var ini='<div class="ini">'+esc(label.charAt(0))+'</div>';box.innerHTML=ini;
-  var im=new Image();im.alt=label;im.loading='lazy';
+  var im=new Image();im.alt=label;im.decoding='async';
   im.onload=function(){box.innerHTML='';box.appendChild(im);};
   im.onerror=function(){i++;if(i<exts.length)im.src=base+'.'+exts[i];};
   im.src=base+'.'+exts[0];return box;
