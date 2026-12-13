@@ -42,7 +42,7 @@ function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;
 
 /* ---------- сборка сцены ---------- */
 let book,coverPivot,blockG,leftStack,spineG,flipLayer,shadowBook,shadowMap;
-let mapG,mapPanels=[],mapLabelMat,seal,mapHit,bookHit;
+let mapG,mapPanels=[],mapLabelMat,seal,mapHit,bookHit,tabMeshes=[],tabsG,ribbons=[],runeG,hoverTab=-1;
 let dust,candle;
 let pageTexA,pageTexL;
 
@@ -63,12 +63,28 @@ async function build(){
 
   /* страницы: пергамент с тенью у корешка */
   function pageTex(mirror){
-    const c=cnv(1024,1080),x=c.getContext('2d');
-    x.drawImage(imgParch,imgParch.width*.04,imgParch.height*.04,imgParch.width*.92,imgParch.height*.92,0,0,1024,1080);
-    x.fillStyle='rgba(120,84,40,.10)';x.fillRect(0,0,1024,1080);
-    const g=x.createLinearGradient(mirror?1024:0,0,mirror?800:230,0);g.addColorStop(0,'rgba(40,22,8,.5)');g.addColorStop(1,'rgba(40,22,8,0)');x.fillStyle=g;x.fillRect(0,0,1024,1080);
-    const v=x.createRadialGradient(512,540,300,512,540,760);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(60,34,12,.38)');x.fillStyle=v;x.fillRect(0,0,1024,1080);
-    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+    const CW=1536,CH=1620,c=cnv(CW,CH),x=c.getContext('2d');
+    x.drawImage(imgParch,imgParch.width*.04,imgParch.height*.04,imgParch.width*.92,imgParch.height*.92,0,0,CW,CH);
+    x.fillStyle='rgba(120,84,40,.08)';x.fillRect(0,0,CW,CH);
+    const v=x.createRadialGradient(CW/2,CH/2,CW*.3,CW/2,CH/2,CW*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(70,40,14,.34)');x.fillStyle=v;x.fillRect(0,0,CW,CH);
+    /* золотисто-коричневая рамка с уголками; у корешка линий нет */
+    const gx=mirror?CW:0,ox=mirror?0:CW;
+    function line(x1,y1,x2,y2,lw,a){x.strokeStyle='rgba(120,78,30,'+a+')';x.lineWidth=lw;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();}
+    [[.040,3,.6],[.052,1.4,.45]].forEach(([f,lw,a])=>{
+      const L=CW*f,T=CH*f,R=CW-CW*f,B=CH-CH*f;
+      const xo=mirror?L:R, xg=mirror?CW:0;
+      line(xg,T,xo,T,lw,a);line(xg,B,xo,B,lw,a);line(xo,T,xo,B,lw,a);
+    });
+    const dirx=mirror?1:-1; /* внутрь страницы от внешнего края */
+    [[CH*.040],[CH-CH*.040]].forEach(([yy],k)=>{
+      const xx=mirror?CW*.040:CW-CW*.040,dy=k?-1:1;
+      x.strokeStyle='rgba(120,78,30,.6)';x.lineWidth=2;
+      x.beginPath();x.arc(xx,yy,CW*.028,0,Math.PI*2);x.stroke();
+      x.beginPath();x.arc(xx-(mirror?-1:1)*CW*.0,yy,3,0,6.3);x.fillStyle='rgba(120,78,30,.7)';x.fill();
+      x.beginPath();x.moveTo(xx,yy+dy*CW*.028);x.quadraticCurveTo(xx-dirx*CW*.0,yy+dy*CW*.09,xx+(mirror?1:-1)*0+dirx*-CW*.0,yy+dy*CW*.1);x.stroke();
+    });
+    const g=x.createLinearGradient(gx,0,mirror?CW-CW*.2:CW*.2,0);g.addColorStop(0,'rgba(40,22,8,.55)');g.addColorStop(1,'rgba(40,22,8,0)');x.fillStyle=g;x.fillRect(0,0,CW,CH);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
   }
   pageTexA=pageTex(false);pageTexL=pageTex(true);
   const pageTop=new THREE.MeshBasicMaterial({map:pageTexA,color:0xf4ead6});
@@ -154,6 +170,60 @@ async function build(){
   seal.position.set(PW/2,.1,.9);mapG.add(seal);
   mapHit=new THREE.Mesh(new THREE.BoxGeometry(PW,.2,MH),new THREE.MeshBasicMaterial({visible:false}));mapHit.position.set(PW/2,.08,0);mapG.add(mapHit);
 
+  /* ---------- закладки-язычки, торчащие из страниц ---------- */
+  tabMeshes=[];tabsG=new THREE.Group();book.add(tabsG);
+  const TL=.66,TWD=.3,TH=.026,nT=Reader.TABS.length;
+  Reader.TABS.forEach((T,i)=>{
+    const c=cnv(320,120),x=c.getContext('2d');
+    x.fillStyle=T.c;x.fillRect(0,0,320,120);
+    const lg=x.createLinearGradient(0,0,0,120);lg.addColorStop(0,'rgba(255,255,255,.28)');lg.addColorStop(.45,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=lg;x.fillRect(0,0,320,120);
+    for(let k=0;k<500;k++){x.fillStyle='rgba(0,0,0,'+Math.random()*.06+')';x.fillRect(Math.random()*320,Math.random()*120,2,2);}
+    x.strokeStyle='#e8c97c';x.lineWidth=3;x.strokeRect(9,9,302,102);x.lineWidth=1;x.strokeRect(15,15,290,90);
+    x.font='500 50px "Alegreya SC", Georgia, serif';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle='rgba(0,0,0,.55)';x.fillText(T.short,162,64);x.fillStyle='#f8ebc8';x.fillText(T.short,160,61);
+    const tt=new THREE.CanvasTexture(c);tt.colorSpace=THREE.SRGBColorSpace;tt.anisotropy=8;
+    const side=new THREE.MeshStandardMaterial({color:T.c,roughness:.6});
+    const top=new THREE.MeshStandardMaterial({map:tt,roughness:.55,emissive:0xffffff,emissiveMap:tt,emissiveIntensity:.3});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(TL,TH,TWD),[side,side,top,side,side,side]);
+    m.userData={i,bx:W/2-.04-.14+TL/2,by:CT+PT*.3,z:-H/2+.36+i*(H-.72)/(nT-1),ext:0,lift:0};
+    m.position.set(m.userData.bx,m.userData.by,m.userData.z);
+    tabsG.add(m);tabMeshes.push(m);
+  });
+  /* шёлковые ленты-закладки */
+  ribbons=[];
+  function ribbon(color,bx){
+    const z0=-H/2+.1,z1=H/2+.62,len=z1-z0,seg=28;
+    const geo=new THREE.PlaneGeometry(.08,len,1,seg);geo.rotateX(-Math.PI/2);
+    const top=CT+PT*.5+.005,a=geo.attributes.position;
+    for(let j=0;j<a.count;j++){
+      const z=a.getZ(j)+len/2+z0; /* мировая z в координатах книги */
+      let y=top;if(z>H/2-.12){const d=z-(H/2-.12);y=top-Math.min(d*d*3.4,top-BY*0-.03);}
+      a.setY(j,y);a.setZ(j,z);
+      if(a.getZ(j)>=z1-1e-3)a.setX(j,0);
+    }
+    geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.28,metalness:.1,side:THREE.DoubleSide,emissive:color,emissiveIntensity:.12}));
+    m.position.x=bx;m.visible=false;book.add(m);ribbons.push(m);
+  }
+  ribbon(0x8f1d2a,-W/2+.11);ribbon(0x1d3a6a,-W/2-.12);
+  /* магическое кольцо рун на столе */
+  const rc=cnv(1024,1024),rg=rc.getContext('2d');
+  rg.translate(512,512);rg.strokeStyle='rgba(255,214,140,.95)';rg.fillStyle='rgba(255,214,140,.95)';
+  [[486,3],[474,1.3],[392,1.6],[384,3],[300,1.2]].forEach(([r,lw])=>{rg.lineWidth=lw;rg.beginPath();rg.arc(0,0,r,0,7);rg.stroke();});
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let i=0;i<60;i++){rg.save();rg.rotate(i*Math.PI/30);rg.lineWidth=i%5===0?3:1.4;rg.beginPath();rg.moveTo(0,-474);rg.lineTo(0,-(i%5===0?452:462));rg.stroke();rg.restore();}
+  for(let i=0;i<24;i++){
+    rg.save();rg.rotate(i*Math.PI/12);rg.translate(0,-428);rg.lineWidth=2.2;rg.lineCap='round';rg.lineJoin='round';
+    rg.beginPath();let px=0,py=-16;rg.moveTo(px,py);const n=3+Math.floor(rnd()*3);
+    for(let k=0;k<n;k++){px=(rnd()-.5)*26;py=-16+(k+1)*(32/n);rg.lineTo(px,py);}
+    rg.stroke();if(rnd()>.5){rg.beginPath();rg.moveTo(-9,-4+rnd()*8);rg.lineTo(10,-4+rnd()*8);rg.stroke();}
+    rg.restore();
+  }
+  rg.lineWidth=1.4;for(let i=0;i<12;i++){rg.save();rg.rotate(i*Math.PI/6);rg.beginPath();rg.moveTo(0,-300);rg.lineTo(0,-392);rg.stroke();rg.beginPath();rg.arc(0,-346,10,0,7);rg.stroke();rg.restore();}
+  runeG=new THREE.Group();runeG.position.y=.009;scene.add(runeG);
+  const runeM=new THREE.Mesh(new THREE.PlaneGeometry(11,11),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+  runeM.rotation.x=-Math.PI/2;runeG.add(runeM);runeG.userData.m=runeM;
+
   /* пылинки */
   const N=mobileLite()?60:130,pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*14;pos[i*3+1]=.3+Math.random()*5;pos[i*3+2]=(Math.random()-.5)*10;}
@@ -214,10 +284,10 @@ function zf(){return aspect<1?Math.pow(1/aspect,.72):1;}
 function fitDist(hw,hh,m){return Math.max(hh/(m*TANH),hw/(m*TANH*aspect));}
 function bookCam(P,out){
   const z=zf();
-  const dBook=fitDist(W,H/2,.88)+.55;
-  const A={o:new THREE.Vector3(0,7.4*z,6.6*z),t:new THREE.Vector3(0,0,-1.5)};
+  const dBook=fitDist(W+.4,H/2,.9)+.55;
+  const A={o:new THREE.Vector3(0,7.4*z,6.6*z),t:new THREE.Vector3(0,0,-.5)};
   const B={o:new THREE.Vector3(0,5.8*z,3.8*z),t:new THREE.Vector3(.2,0,-.3)};
-  const C={o:new THREE.Vector3(0,dBook,.06),t:new THREE.Vector3(0,.3,0)};
+  const C={o:new THREE.Vector3(.3,dBook,.06),t:new THREE.Vector3(.3,.3,0)};
   const a=sstep(0,.5,P),b=sstep(.42,1,P);
   const o=A.o.clone().lerp(B.o,a).lerp(C.o,b),t=A.t.clone().lerp(B.t,a).lerp(C.t,b);
   out.o=o;out.t=t;
@@ -232,7 +302,7 @@ function placeFinalCam(){
 function project(cam,x,y,z){const v=new THREE.Vector3(x,y,z).project(cam);return {x:(v.x+1)/2*VW,y:(1-v.y)/2*VH};}
 function layoutReader(){
   const reader=$('#reader'),cards=$('#cards'),mv=$('#mapview');
-  if(isMob){['left','top','width','height'].forEach(k=>{reader.style[k]='';cards.style[k]='';mv.style[k]='';});window.Reader&&Reader.sizeCards();return;}
+  if(isMob){['left','top','width','height'].forEach(k=>{reader.style[k]='';cards.style[k]='';mv.style[k]='';});window.Reader&&Reader.sizeCards();window.Reader&&Reader.relayout&&Reader.relayout();return;}
   placeFinalCam();
   const y=BY+CT+PT*.5;
   const a=project(camFinal,-W+.02,y,-H/2+.05),b=project(camFinal,W-.02,y,H/2-.05);
@@ -243,7 +313,7 @@ function layoutReader(){
   const o={};mapCam(o);const c2=camFinal.clone();c2.position.copy(o.o);c2.lookAt(o.t);c2.updateMatrixWorld(true);c2.updateProjectionMatrix();
   const m1=project(c2,-MW/2,0,-MH/2),m2=project(c2,MW/2,0,MH/2);
   mv.style.left=Math.min(m1.x,m2.x)+'px';mv.style.top=Math.min(m1.y,m2.y)+'px';mv.style.width=Math.abs(m2.x-m1.x)+'px';mv.style.height=Math.abs(m2.y-m1.y)+'px';
-  window.Reader&&Reader.sizeCards();
+  window.Reader&&Reader.sizeCards();window.Reader&&Reader.relayout&&Reader.relayout();
 }
 function resize(){
   VW=innerWidth;VH=innerHeight;aspect=VW/VH;
@@ -282,6 +352,11 @@ function frame(now){
   const spH=CT+PT*(1-.5*oe)+CT*(1-sstep(.2,.9,oe));
   spineG.scale.y=spH;spineG.children.forEach((c,i)=>{c.position.y=.5;});
   spineG.visible=oe<.55;
+  /* закладки и ленты */
+  const slide=sstep(.8,1,oe),act=window.Reader?Reader.state.tab:0;
+  tabMeshes.forEach((m,i)=>{const u=m.userData,te=(i===act?.13:0)+(i===hoverTab?.07:0);u.ext+=(te-u.ext)*Math.min(1,dt*10);u.lift+=((i===hoverTab?.012:0)-u.lift)*Math.min(1,dt*10);m.position.set(u.bx+u.ext-(1-slide)*.8,u.by+u.lift,u.z);m.visible=oe>.7&&S.mode!=='map';});
+  ribbons.forEach(r=>{r.visible=oe>.92;});
+  runeG.rotation.y+=dt*.04;runeG.userData.m.material.opacity=(.3+Math.sin(bt*.8)*.06)*(1-sstep(.25,.75,P))*(1-em);
   shadowBook.position.x=book.position.x;shadowBook.scale.set(1+oe*.9,1,1);
 
   /* карта */
@@ -301,7 +376,7 @@ function frame(now){
   mapHit.visible=true;
   shadowMap.position.set(fx+lerp(PW/2,MW/2,k),.004,fz);shadowMap.rotation.z=-fr;shadowMap.scale.set(lerp(1,3.4,k),lerp(1,1.6,k),1);
   /* мерцание печати при наведении */
-  const hov=hover==='map'?1:0;seal.position.y=.1+hov*.05+Math.sin(bt*3)*.006*hov;
+  const hov=hover==="map"?1:0;seal.position.y=.1+hov*.05+Math.sin(bt*3)*.006*hov;
 
   /* камера */
   bookCam(P,cam1);mapCam(cam2);
@@ -330,19 +405,20 @@ function ui(P,em){
   if(S.mode==='intro'&&P>=.997&&S.map<.01)enterReading();
   const showReader=S.mode==='reading'&&S.map<.01&&P>.995;
   readerEl.classList.toggle('on',showReader);
+  if(showReader&&!wasReader&&window.Reader&&readerReady)Reader.render();
+  wasReader=showReader;
   const showMapV=S.map>.985&&S.mode==='map';
   if(showMapV&&!mapView.classList.contains('on')){mapView.classList.add('on');window.__mapReset&&window.__mapReset();}
   else if(!showMapV)mapView.classList.remove('on');
   document.body.dataset.mode=S.mode;
 }
-let pendingNav=null;
+let pendingNav=null,wasReader=false;
 function enterReading(){
   if(S.mode!=='intro')return;
   S.mode='reading';S.Pt=1;
   document.documentElement.classList.add('lock');
   if(!readerReady){readerReady=true;Reader.mount({flip,openMap,navigate,noflip:false});}
-  Reader.render();
-  if(pendingNav){const f=pendingNav;pendingNav=null;setTimeout(f,60);}
+  if(pendingNav){const f=pendingNav;pendingNav=null;setTimeout(f,350);}
 }
 let readerReady=false;
 function openBook(){
@@ -390,6 +466,7 @@ function pick(e){
   const r=canvas.getBoundingClientRect();ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ptr,camera);
   if(S.mode==='map')return '';
+  if(S.mode==='reading'&&!isMob&&readerEl.classList.contains('on')&&!Reader.hasCards()){const ht=ray.intersectObjects(tabMeshes,false);if(ht.length)return 'tab'+ht[0].object.userData.i;}
   const hm=ray.intersectObject(mapHit,false);
   if(hm.length)return 'map';
   if(S.mode==='intro'){const hb=ray.intersectObject(bookHit,false);if(hb.length)return 'book';}
@@ -397,7 +474,7 @@ function pick(e){
 }
 canvas.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse')return;
-  hover=S.ready?pick(e):'';canvas.style.cursor=hover?'pointer':'';
+  hover=S.ready?pick(e):'';hoverTab=hover.indexOf('tab')===0?+hover.slice(3):-1;canvas.style.cursor=hover?'pointer':'';
 });
 let down=null;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};});
@@ -406,7 +483,8 @@ canvas.addEventListener('pointerup',e=>{
   const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;
   if(moved>8)return;
   const h=pick(e);
-  if(h==='map')openMap();
+  if(h.indexOf('tab')===0)Reader.gotoTab(+h.slice(3));
+  else if(h==='map')openMap();
   else if(h==='book')openBook();
 });
 

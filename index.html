@@ -7,7 +7,7 @@
 <meta name="description" content="Интерактивная 3D-книга о мире романа «Снег в пустыне»: земли, вера, волки, метки, персонажи, карта, языки и слова.">
 <link rel="preload" href="assets/fonts/ruslan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/book/table.jpg" as="image">
-<link rel="stylesheet" href="css/book.css?v=20261218">
+<link rel="stylesheet" href="css/book.css?v=20261219">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -17,6 +17,7 @@
 <header id="topbar" class="top">
   <a class="brand" href="./" aria-label="Снег в пустыне"><span class="mk"></span><b>Снег в пустыне</b></a>
   <div class="tr">
+    <button id="wikiBtn" class="tb only-read" aria-pressed="true" title="Показывать пометки автора ✦">Пометки ✦</button>
     <button id="closeBook" class="tb only-read">Закрыть книгу</button>
     <button id="searchBtn" class="tb" aria-label="Поиск">Поиск</button>
     <a class="tb" href="wiki.html">Обычный вид</a>
@@ -40,12 +41,12 @@
 <div id="loading"><div><h2>Снег в пустыне</h2><p>Книга ложится на стол…</p><i class="bar"></i></div></div>
 <noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;color:#e9dcc0;z-index:99">Нужен JavaScript. Обычный вид: <a href="wiki.html" style="color:#e0b052">wiki.html</a></p></noscript>
 
-<script src="js/config.js?v=20261218"></script>
-<script src="js/data/world.js?v=20261218"></script>
-<script src="js/data/lands.js?v=20261218"></script>
-<script src="js/data/characters.js?v=20261218"></script>
-<script src="js/data/gallery.js?v=20261218"></script>
-<script src="js/reader.js?v=20261218"></script>
-<script type="module" src="js/book3d.js?v=20261218"></script>
+<script src="js/config.js?v=20261219"></script>
+<script src="js/data/world.js?v=20261219"></script>
+<script src="js/data/lands.js?v=20261219"></script>
+<script src="js/data/characters.js?v=20261219"></script>
+<script src="js/data/gallery.js?v=20261219"></script>
+<script src="js/reader.js?v=20261219"></script>
+<script type="module" src="js/book3d.js?v=20261219"></script>
 </body>
 </html>
