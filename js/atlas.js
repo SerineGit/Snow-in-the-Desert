@@ -168,7 +168,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* ============ док ============ */
-var DOCK=[['lands','Земли'],['mir','Мир и вера'],['volki','Волки'],['metki','Метки'],['dengi','Календарь'],['chars','Персонажи'],['gallery','Галерея'],['search','Поиск']];
+var DOCK=[['lands','Земли'],['mir','Мир и вера'],['omega','Омегаверс'],['dengi','Календарь'],['chars','Персонажи'],['gallery','Галерея'],['search','Поиск']];
 var dock=$('#dock'),landpop=$('#landpop');
 dock.innerHTML=DOCK.map(function(d){return '<button data-d="'+d[0]+'">'+d[1]+'</button>';}).join('');
 landpop.innerHTML=PINS.filter(function(p){return p[0]==='land';}).map(function(p){return '<a href="#/p/'+p[5]+'" style="--c:'+LANDCOL[p[5]]+'"><i>'+GLYPH[p[5]]+'</i><b>'+p[1]+'</b><small>'+p[2]+'</small></a>';}).join('');
