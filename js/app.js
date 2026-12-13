@@ -77,14 +77,13 @@ function heroScene(){
   +'<rect width="1600" height="800" fill="url(#fade)"/></svg>';
 }
 function home(){
-  var h='<section class="hero">'+heroScene()+'<div class="art" id="hArt"></div><div class="in"><h1><span>Снег</span>в пустыне</h1><p>Энциклопедия мира романа: четыре земли, одна богиня, волки, истинные пары и слова, которых нет ни в одном другом языке.</p><div class="btns"><a class="btn solid" href="#/map">Открыть карту</a><a class="btn" href="#/lands">Земли мира</a></div></div></section>';
+  var h='<section class="hero">'+heroScene()+'<div class="art a-night" style="background-image:url(assets/img/hero.jpg)"></div><div class="art a-parch" style="background-image:url(assets/img/hero-astro.jpg)"></div><div class="art a-dawn" style="background-image:url(assets/img/hero-light.jpg)"></div><div class="in"><h1><span>Снег</span>в пустыне</h1><p>Энциклопедия мира романа: четыре земли, одна богиня, волки, истинные пары и слова, которых нет ни в одном другом языке.</p><div class="btns"><a class="btn solid" href="#/map">Открыть карту</a><a class="btn" href="#/lands">Земли мира</a></div></div></section>';
   h+=orn()+'<h2 class="sec-title rv">Земли мира</h2><p class="sec-sub rv">Четыре земли, одна богиня и город на границе. Наведи на землю, чтобы раскрыть её</p><div class="panels rv" id="panels">';
   [["sever","Север","Вельмарк","Дерево и камень, руны, меха и долгие зимы"],["yug","Юг","Кадар-Ашфар","Золотой огонь, пески, оазисы и Совет двенадцати"],["zapad","Запад","Харгун","Рисовые равнины, шёлк и степь с табунами"],["vostok","Восток","Эйрвен","Семь равных домов, туман и клятвы у камня"],["isapir","Исапир","общий престол","Город на границе двух земель, где Север встречает Юг"]].forEach(function(l,i){
     h+='<a class="pn pn-'+l[0]+(i===0?' act':'')+'" href="#/p/'+l[0]+'" style="background-image:url(assets/img/lands/'+l[0]+'.jpg)"><span class="vl">'+l[1]+'</span><div class="tx"><b>'+l[1]+'</b><em>'+l[2]+'</em><span>'+l[3]+'</span><u>Открыть страницу</u></div></a>';});
   h+='</div>'+orn()+'<h2 class="sec-title rv">Содержание</h2><p class="sec-sub rv">Всё, что известно о мире</p><div class="toc">';
   [["#/p/mir","Мир и вера","Ниссара, четверо детей, Лунные Врата"],["#/map","Карта","Карта мира книги"],["#/p/isapir","Исапир","город на границе двух земель"],["#/p/volki","Волки","альфы, беты, омеги, дары, серебро"],["#/p/metki","Метки","нить, Зов и якорь"],["#/p/yazyki","Языки и слова","словарь выдуманных слов"],["#/p/dengi","Календарь и деньги","луны, дни недели, монеты"],["#/chars","Персонажи","кто есть кто"],["#/gallery","Галерея","иллюстрации"]].forEach(function(r){h+='<a href="'+r[0]+'"><b>'+r[1]+'</b><i></i><span>'+r[2]+'</span></a>';});
   h+='</div>';
-  setTimeout(function(){var el=document.getElementById('hArt');if(el)setArt(el,'assets/img/hero.jpg');},0);
   return h;
 }
 function lands(){

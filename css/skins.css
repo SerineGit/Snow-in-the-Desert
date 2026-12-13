@@ -61,7 +61,7 @@ body[data-skin=night] .pn.act{box-shadow:0 0 0 1px var(--accent),0 20px 60px rgb
 /* ===== 2. ПЕРГАМЕНТ И ЗВЁЗДЫ: тёмно-синие полосы и рваная бумага ===== */
 body[data-skin=parch]{--bg-a:#e8dcbd;--bg-b:#d6c398;--bone:#2b2115;--mute:#6d5a3e;--accent:#8a5513;--accent2:#7a2a1c;--line:rgba(110,76,30,.38);--glow:transparent;
   --serif:"Alegreya",Georgia,serif;--disp:"Alegreya","Ruslan",Georgia,serif;color:var(--bone);
-  background:radial-gradient(1200px 700px at 50% 20%,rgba(255,244,214,.75),transparent 70%),radial-gradient(900px 500px at 0 100%,rgba(120,80,30,.25),transparent),url(../assets/img/parchment.jpg) center/700px,linear-gradient(180deg,#eadfc3,#d4c096) fixed}
+  background:radial-gradient(1200px 700px at 50% 20%,rgba(255,244,214,.75),transparent 70%),radial-gradient(900px 500px at 0 100%,rgba(120,80,30,.25),transparent),url(../assets/img/parchment.jpg) center/cover fixed,linear-gradient(180deg,#eadfc3,#d4c096) fixed}
 body[data-skin=parch]::before{display:none}
 body[data-skin=parch] .top,body[data-skin=parch] .hero,body[data-skin=parch] .banner,body[data-skin=parch] footer,body[data-skin=parch] .skinpick,body[data-skin=parch] .pn,body[data-skin=parch] .mapframe .pin span{--bone:#ece6d8;--mute:#aeb0c0;--accent:#e0b052;--accent2:#bfe3f5;--line:rgba(224,176,82,.32);color:var(--bone)}
 body[data-skin=parch] .top{background:linear-gradient(180deg,#0a1230,#101a40);border-bottom:2px solid #c9a35f}
@@ -145,4 +145,16 @@ body.static .rv{opacity:1!important;transform:none!important}
  body[data-skin=parch] .hero .art::after{background:linear-gradient(180deg,rgba(8,12,34,.55),rgba(8,12,34,.8))}
  body[data-skin=night] .hero .art::after{background:linear-gradient(180deg,rgba(7,9,20,.55),rgba(7,9,20,.8))}
  .pn.act{height:400px}
+}
+
+/* картинки героя по оформлениям */
+.hero .art{opacity:0!important;transition:opacity .6s}
+body[data-skin=night] .hero .art.a-night,body[data-skin=parch] .hero .art.a-parch,body[data-skin=dawn] .hero .art.a-dawn{opacity:1!important}
+body[data-skin=parch] .hero .art::after{background:linear-gradient(90deg,rgba(8,12,34,.55),transparent 45%),linear-gradient(180deg,rgba(8,12,34,.35),transparent 30%)}
+body[data-skin=dawn] .hero .art{filter:none}
+body[data-skin=dawn] .hero .art::after{background:linear-gradient(90deg,rgba(251,247,239,.55) 0,rgba(251,247,239,.15) 40%,transparent 65%),linear-gradient(180deg,transparent 78%,#fbf7ef)}
+body[data-skin=parch] .hero .art{background-position:right center}
+@media(max-width:820px){
+ body[data-skin=dawn] .hero .art::after{background:linear-gradient(180deg,rgba(251,247,239,.7),rgba(251,247,239,.55) 50%,#fbf7ef)}
+ body[data-skin=parch] .hero .art::after{background:linear-gradient(180deg,rgba(8,12,34,.6),rgba(8,12,34,.75))}
 }
