@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Снег в пустыне — карта-атлас</title>
+<meta name="description" content="Атлас мира романа «Снег в пустыне»: интерактивная карта, земли, вера, волки, метки, персонажи, языки и слова.">
+<link rel="preload" href="assets/fonts/ruslan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/atlas.css?v=20261217">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="map" aria-label="Карта мира">
+  <div id="world"></div>
+  <div class="fog f1"></div><div class="fog f2"></div>
+  <div class="vig"></div>
+</div>
+
+<header class="hud">
+  <a class="brand" href="#/"><span class="mk"></span><b>Снег в пустыне</b></a>
+  <div class="hudr"><a href="./">3D-книга</a> · <a href="wiki.html">Энциклопедия</a></div>
+</header>
+
+<div class="zoomctl" aria-label="Масштаб карты">
+  <button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="zhome" aria-label="Вся карта" title="Вся карта">◎</button>
+</div>
+
+<nav class="dock" id="dock" aria-label="Разделы"></nav>
+<div class="landpop" id="landpop"></div>
+
+<aside id="codex" aria-hidden="true">
+  <div class="spine"></div>
+  <button class="x" id="cx" aria-label="Закрыть">×</button>
+  <div class="cbody" id="cbody"></div>
+  <footer class="cfoot" id="cfoot"></footer>
+</aside>
+
+<section class="ov" id="hall" aria-hidden="true"></section>
+<section class="ov" id="gal" aria-hidden="true"></section>
+<section class="ov" id="srch" aria-hidden="true"></section>
+
+<div id="splash">
+  <div class="sp-bg"></div>
+  <div class="sp-in">
+    <h1><span>Снег</span> в пустыне</h1>
+    <p>Атлас мира: четыре земли, одна богиня, волки и слова, которых нет ни в одном другом языке.</p>
+    <div class="sp-btns"><button class="go" id="go">Открыть мир</button><a href="wiki.html">Читать как энциклопедию</a></div>
+  </div>
+  <small>© Starki007. Все права на мир, героев и легенды принадлежат автору.</small>
+</div>
+
+<script src="js/config.js?v=20261217"></script>
+<script src="js/data/world.js?v=20261217"></script>
+<script src="js/data/lands.js?v=20261217"></script>
+<script src="js/data/characters.js?v=20261217"></script>
+<script src="js/data/gallery.js?v=20261217"></script>
+<script src="js/atlas.js?v=20261217"></script>
+</body>
+</html>
