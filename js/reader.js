@@ -30,7 +30,7 @@ var TABS=[
  {id:'mify',short:'Мифы',title:'Мифы и вера',type:'page',page:'mify',c:'#7a4a8a'},
  {id:'lands',short:'Земли',title:'Земли',type:'lands',c:'#b07a2c'},
  {id:'omega',short:'Омегаверс',title:'Омегаверс',type:'page',page:'omega',c:'#37676a'},
- {id:'dengi',short:'Время',title:'Деньги и календарь',type:'page',page:'dengi',c:'#4f5b6e'},
+ {id:'dengi',short:'Время',title:'Хронология',type:'page',page:'dengi',c:'#4f5b6e'},
  {id:'chars',short:'Герои',title:'Персонажи',type:'chars',c:'#9c4c28'},
  {id:'gallery',short:'Галерея',title:'Галерея',type:'gallery',c:'#2f477a'},
  {id:'map',short:'Карта',title:'Карта мира',type:'map',c:'#2b5a3a'}
