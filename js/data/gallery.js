@@ -801,8 +801,8 @@ window.GALLERY = [
   "src": "assets/img/gallery/a115.jpg",
   "thumb": "assets/img/gallery/a115-t.jpg",
   "title": "",
-  "adult": true,
-  "cat": "adult"
+  "adult": false,
+  "cat": "nia"
  },
  {
   "src": "assets/img/gallery/a116.jpg",
@@ -885,8 +885,8 @@ window.GALLERY = [
   "src": "assets/img/gallery/a127.jpg",
   "thumb": "assets/img/gallery/a127-t.jpg",
   "title": "",
-  "adult": true,
-  "cat": "adult"
+  "adult": false,
+  "cat": "plot"
  },
  {
   "src": "assets/img/gallery/a128.jpg",
