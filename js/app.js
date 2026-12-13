@@ -1,6 +1,6 @@
 (function(){
 var APP=document.getElementById('app'), NAV=document.getElementById('nav');
-var NAVITEMS=[["#/","Главная"],["#/p/mir","Мир и вера"],["#/map","Карта"],["#/lands","Земли"],["#/p/volki","Волки"],["#/p/metki","Метки"],["#/p/yazyki","Языки и слова"],["#/p/dengi","Календарь и деньги"],["#/chars","Персонажи"]];
+var NAVITEMS=[["#/","Главная"],["#/p/mir","Мир и вера"],["#/map","Карта"],["#/lands","Земли"],["#/p/volki","Волки"],["#/p/metki","Метки"],["#/p/yazyki","Языки и слова"],["#/p/dengi","Календарь и деньги"],["#/chars","Персонажи"],["#/gallery","Галерея"]];
 var LANDS=[["sever","Север","Вельмарк"],["yug","Юг","Кадар-Ашфар"],["zapad","Запад","Харгун"],["vostok","Восток","Эйрвен"],["isapir","Исапир","общий престол"]];
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -43,7 +43,7 @@ function charImg(c){return 'assets/img/characters/'+c.id;}
 function home(){
   var h='<section class="hero"><div class="moon"></div><h1>Снег в пустыне</h1><p>Энциклопедия мира романа: четыре земли, одна богиня, волки, истинные пары, чужие языки и слова, которые легко перепутать.</p></section>';
   h+='<div class="grid">';
-  NAVITEMS.slice(1).forEach(function(n){var d={"Мир и вера":"Ниссара, четверо детей, Лунные Врата, обряды","Карта":"Карта мира книги","Земли":"Север, Юг, Запад, Восток, Исапир","Волки":"Альфы, беты, омеги, дары, серебро","Метки":"Нить, Зов, метки и «якорь»","Языки и слова":"Словарь выдуманных слов","Календарь и деньги":"Луны, дни недели, монеты","Персонажи":"Кто есть кто"}[n[1]]||'';
+  NAVITEMS.slice(1).forEach(function(n){var d={"Мир и вера":"Ниссара, четверо детей, Лунные Врата, обряды","Карта":"Карта мира книги","Земли":"Север, Юг, Запад, Восток, Исапир","Волки":"Альфы, беты, омеги, дары, серебро","Метки":"Нить, Зов, метки и «якорь»","Языки и слова":"Словарь выдуманных слов","Календарь и деньги":"Луны, дни недели, монеты","Персонажи":"Кто есть кто","Галерея":"Иллюстрации к миру"}[n[1]]||'';
     h+='<a class="tile" href="'+n[0]+'"><b>'+n[1]+'</b><span>'+d+'</span></a>';});
   return h+'</div>';
 }
@@ -83,6 +83,24 @@ function charPage(id){
   APP.innerHTML=h;
   document.getElementById('portrait').replaceWith(imgBox('ph',charImg(c),c.name));
 }
+var adultOk=false;
+function gallery(){
+  var G=window.GALLERY||[],norm=G.filter(function(g){return !g.adult;}),adult=G.filter(function(g){return g.adult;});
+  var h='<h1>Галерея</h1><p class="lead">Иллюстрации к миру книги. Нажмите на картинку, чтобы открыть её крупно.</p>';
+  if(!G.length)h+='<p>Картинки скоро появятся.</p>';
+  h+='<div class="gal" id="gal"></div>';
+  if(adult.length)h+='<h2>18+</h2><div class="note">Раздел содержит откровенные изображения и скрыт по умолчанию. Нажимая кнопку, вы подтверждаете, что вам есть 18 лет.</div><p><button class="chip" id="adultBtn">'+(adultOk?'Скрыть 18+':'Мне есть 18, показать')+'</button></p><div class="gal" id="galA"></div>';
+  APP.innerHTML=h;
+  function fill(el,list){list.forEach(function(g){var a=document.createElement('a');a.href=g.src;a.className='gi';a.title=g.title;var im=new Image();im.src=g.thumb;im.alt=g.title;im.loading='lazy';a.appendChild(im);var c=document.createElement('span');c.textContent=g.title;a.appendChild(c);a.onclick=function(e){e.preventDefault();lightbox(g);};el.appendChild(a);});}
+  fill(document.getElementById('gal'),norm);
+  var ga=document.getElementById('galA');
+  function drawA(){ga.innerHTML='';if(adultOk)fill(ga,adult);var b=document.getElementById('adultBtn');if(b)b.textContent=adultOk?'Скрыть 18+':'Мне есть 18, показать';}
+  var b=document.getElementById('adultBtn');if(b)b.onclick=function(){adultOk=!adultOk;drawA();};
+}
+function lightbox(g){
+  var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+g.src+'" alt=""><p>'+esc(g.title)+'</p>';
+  d.onclick=function(){d.remove();};document.body.appendChild(d);
+}
 function strip(h){return String(h).replace(/<[^>]+>/g,' ');}
 function search(q){
   q=q.trim().toLowerCase();
@@ -106,6 +124,7 @@ function route(){
   else if(r==='lands')APP.innerHTML=lands();
   else if(r==='chars')chars();
   else if(r==='c')charPage(a);
+  else if(r==='gallery')gallery();
   else if(r==='s')search(a);
   else APP.innerHTML=notFound();
   Array.prototype.forEach.call(NAV.children,function(el,i){var h=NAVITEMS[i][0];el.className=(h===hash||(h==='#/lands'&&/^#\/p\/(sever|yug|zapad|vostok|isapir)/.test(hash))||(h==='#/chars'&&/^#\/c\//.test(hash)))?'on':'';});
