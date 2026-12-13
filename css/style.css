@@ -1,14 +1,14 @@
 @font-face{font-family:"Alegreya";src:url(../assets/fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Alegreya";src:url(../assets/fonts/alegreya-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Alegreya SC";src:url(../assets/fonts/alegreya-sc.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Ruslan";src:url(../assets/fonts/ruslan.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"CormorantD";src:url(../assets/fonts/cormorant-b.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 
 :root{
   --ink:#0b0e1a; --ink2:#131933; --ink3:#1b2243;
   --bone:#ece6d8; --mute:#a9a8b8; --line:rgba(224,176,82,.28);
   --accent:#e0b052; --accent2:#bfe3f5; --blood:#a3232a;
   --bg-a:#0b0e1a; --bg-b:#171c38; --glow:rgba(163,35,42,.25);
-  --serif:"Alegreya",Georgia,"Times New Roman",serif; --sc:"Alegreya SC","Alegreya",Georgia,serif; --disp:"Ruslan","Alegreya",Georgia,serif;
+  --serif:"Alegreya",Georgia,"Times New Roman",serif; --sc:"Alegreya SC","Alegreya",Georgia,serif; --disp:"CormorantD","Alegreya",Georgia,serif;
 }
 body[data-theme=sever]{--accent:#bfe3f5;--accent2:#e0b052;--line:rgba(191,227,245,.3);--bg-a:#09121d;--bg-b:#12263a;--glow:rgba(120,190,230,.18)}
 body[data-theme=yug]{--accent:#f0b84e;--accent2:#e9d3a4;--line:rgba(240,184,78,.32);--bg-a:#170d08;--bg-b:#3a2010;--glow:rgba(240,150,50,.2)}

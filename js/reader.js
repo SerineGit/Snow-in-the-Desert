@@ -114,7 +114,21 @@ function fillLists(){
   }
   var gm=$('#gmas',fi);
   if(gm){
-    (window.GALLERY||[]).filter(function(g){return st.adult||!g.adult;}).forEach(function(g){var a=document.createElement('a');a.href=g.src;a.className='gi';var im=new Image();im.src=g.thumb;im.alt=g.title||'Иллюстрация';im.decoding='async';a.appendChild(im);a.onclick=function(e){e.preventDefault();lightbox(g);};gm.appendChild(a);});
+    var SETS=[['nia','Ниа'],['amira','Амира'],['calm','Вместе: тихие дни'],['plot','Вместе: события'],['love','Вместе: нежность'],['adult','18+']];
+    var n=0;
+    SETS.forEach(function(S){
+      var list=(window.GALLERY||[]).filter(function(g){return (g.cat||(g.adult?'adult':'love'))===S[0]&&(st.adult||!g.adult);});
+      if(!list.length)return;
+      var hd=document.createElement('div');hd.className='agh';hd.textContent=S[1];gm.appendChild(hd);
+      var set=document.createElement('div');set.className='gset';
+      list.forEach(function(g){
+        var a=document.createElement('a');a.href=g.src;a.className='ph p'+(n%4);
+        a.style.setProperty('--r',((((n*37)%9)-4)*.55).toFixed(2)+'deg');n++;
+        var im=new Image();im.src=g.thumb;im.alt=g.title||'Иллюстрация';im.decoding='async';a.appendChild(im);
+        a.onclick=function(e){e.preventDefault();lightbox(g);};set.appendChild(a);
+      });
+      gm.appendChild(set);
+    });
   }
 }
 function lightbox(g){var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+g.src+'" alt=""><button aria-label="Закрыть">×</button>';d.onclick=function(){d.remove();};document.body.appendChild(d);}

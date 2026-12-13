@@ -12,6 +12,8 @@ for f in os.listdir(out):
     if f != '.gitkeep': os.remove(os.path.join(out, f))
 exts = ('.png', '.jpg', '.jpeg', '.webp')
 items = []
+catf = os.path.join(root, 'tools/gallery-cats.json')
+cats = json.load(open(catf)) if os.path.exists(catf) else {}
 def slug(s, i): return 'g%03d' % i
 n = 0
 for adult, folder in ((False, src), (True, os.path.join(src, '18+'))):
@@ -26,7 +28,7 @@ for adult, folder in ((False, src), (True, os.path.join(src, '18+'))):
         th = im.copy(); th.thumbnail((500, 500)); th.save(os.path.join(out, base + '-t.jpg'), quality=80, optimize=True)
         title = re.sub(r'[_]+', ' ', os.path.splitext(name)[0]).strip()
         if re.match(r'^([0-9A-Fa-f-]{36}|IMG \d+)$', title): title = ''
-        items.append({'src': 'assets/img/gallery/%s.jpg' % base, 'thumb': 'assets/img/gallery/%s-t.jpg' % base, 'title': title, 'adult': adult})
+        items.append({'src': 'assets/img/gallery/%s.jpg' % base, 'thumb': 'assets/img/gallery/%s-t.jpg' % base, 'title': title, 'adult': adult, 'cat': 'adult' if adult else cats.get(base, 'love')})
 with open(os.path.join(root, 'js/data/gallery.js'), 'w', encoding='utf8') as f:
     f.write('window.GALLERY = ' + json.dumps(items, ensure_ascii=False, indent=1) + ';\n')
 print('картинок:', n, '(18+: %d)' % sum(i['adult'] for i in items))

@@ -49,7 +49,7 @@ let pageTexA,pageTexL;
 async function build(){
   const [imgCover,imgTable,imgParch,imgMap,imgPR,imgPL]=await Promise.all([
     loadImg('assets/img/book/cover.jpg'),loadImg('assets/img/book/table.jpg'),loadImg('assets/img/parchment.jpg'),loadImg('assets/img/map/world-map-small.jpg'),loadImg('assets/img/book/page-r.jpg'),loadImg('assets/img/book/page-l.jpg')]);
-  try{await Promise.race([Promise.all([document.fonts.load('120px Ruslan','Снег в пустыне'),document.fonts.load('40px "Alegreya SC"','Карта')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('700 120px CormorantUC','Снег в пустыне'),document.fonts.load('700 120px CormorantD','Карта мира'),document.fonts.load('40px "Alegreya SC"','Карта')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
 
   /* стол */
   const tw=40,th=tw*imgTable.height/imgTable.width;
@@ -99,13 +99,13 @@ async function build(){
   const cc=cnv(1024,1088),cx=cc.getContext('2d');
   cx.drawImage(imgCover,0,0,1024,1088);
   function gold(txt,size,y,font){
-    cx.font=size+'px '+font;cx.textAlign='center';cx.textBaseline='middle';
+    cx.font='700 '+size+'px '+font;cx.textAlign='center';cx.textBaseline='middle';
     cx.fillStyle='rgba(0,0,0,.55)';cx.fillText(txt,516+2,y+3);
     const g=cx.createLinearGradient(0,y-size/2,0,y+size/2);g.addColorStop(0,'#f6dd96');g.addColorStop(.5,'#d9a944');g.addColorStop(1,'#8f6420');
     cx.fillStyle=g;cx.fillText(txt,516,y);
   }
-  gold('Снег',150,452,'Ruslan');
-  gold('в пустыне',150,588,'Ruslan');
+  gold('Снег',185,440,'CormorantUC');
+  gold('в пустыне',108,580,'CormorantUC');
   const coverTex=new THREE.CanvasTexture(cc);coverTex.colorSpace=THREE.SRGBColorSpace;coverTex.anisotropy=8;
 
   const leather=new THREE.MeshStandardMaterial({color:0x141d36,roughness:.7,metalness:.05});
@@ -157,7 +157,7 @@ async function build(){
   lx.fillStyle='rgba(90,60,25,.18)';lx.fillRect(0,0,512,1400);
   lx.strokeStyle='#6b4a1e';lx.lineWidth=7;lx.strokeRect(26,26,460,1348);lx.lineWidth=2;lx.strokeRect(44,44,424,1312);
   lx.save();lx.translate(256,700);lx.rotate(-Math.PI/2);lx.fillStyle='#3a2810';lx.textAlign='center';lx.textBaseline='middle';
-  lx.font='170px Ruslan';lx.fillText('Карта мира',0,-30);lx.font='56px "Alegreya SC", Georgia, serif';lx.fillStyle='#6b4a1e';lx.fillText('нажмите, чтобы развернуть',0,120);lx.restore();
+  lx.font='700 190px CormorantD';lx.fillText('Карта мира',0,-30);lx.font='56px "Alegreya SC", Georgia, serif';lx.fillStyle='#6b4a1e';lx.fillText('нажмите, чтобы развернуть',0,120);lx.restore();
   const lt=new THREE.CanvasTexture(lc);lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=4;
   mapLabelMat=new THREE.MeshBasicMaterial({map:lt,transparent:true,color:0xf0e4cc});
   const label=new THREE.Mesh(new THREE.PlaneGeometry(PW*.96,MH*.97),mapLabelMat);label.rotation.x=-Math.PI/2;label.position.set(PW/2,.01,0);mapPanels[0].add(label);
