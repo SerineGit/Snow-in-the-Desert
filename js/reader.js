@@ -31,7 +31,6 @@ var TABS=[
  {id:'lands',short:'Земли',title:'Земли',type:'lands',c:'#b07a2c'},
  {id:'volki',short:'Волки',title:'Волки',type:'page',page:'volki',c:'#37676a'},
  {id:'metki',short:'Метки',title:'Метки',type:'page',page:'metki',c:'#6b3a62'},
- {id:'yazyki',short:'Слова',title:'Языки и слова',type:'page',page:'yazyki',c:'#66763a'},
  {id:'dengi',short:'Время',title:'Деньги и календарь',type:'page',page:'dengi',c:'#4f5b6e'},
  {id:'chars',short:'Герои',title:'Персонажи',type:'chars',c:'#9c4c28'},
  {id:'gallery',short:'Галерея',title:'Галерея',type:'gallery',c:'#2f477a'},
