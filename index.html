@@ -7,7 +7,17 @@
 <meta name="description" content="Интерактивная 3D-книга о мире романа «Снег в пустыне»: земли, вера, волки, метки, персонажи, карта, языки и слова.">
 <link rel="preload" href="assets/fonts/ruslan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/book/table.jpg" as="image">
-<link rel="stylesheet" href="css/book.css?v=20261220">
+<link rel="stylesheet" href="css/book.css?v=20261221">
+<script>
+/* Если 3D не запустилось, показываем причину и запасной вид, а не вечную загрузку */
+(function(){
+  function fail(why){var l=document.getElementById('loading');if(!l||document.body.classList.contains('ready'))return;
+    l.innerHTML='<div><h2>Снег в пустыне</h2><p>'+why+'</p><p><a href="atlas.html" style="color:#e0b052">Открыть карту-атлас</a> · <a href="wiki.html" style="color:#e0b052">Обычный вид</a></p></div>';}
+  if(location.protocol==='file:'){document.addEventListener('DOMContentLoaded',function(){fail('3D-книга не открывается как файл с компьютера. Откройте сайт по ссылке в интернете, либо запустите его через локальный сервер. Эти два вида работают и так:');});}
+  window.addEventListener('error',function(e){setTimeout(function(){fail('Не удалось запустить 3D-сцену ('+(e&&e.message?String(e.message).slice(0,80):'ошибка')+'). Откройте обычный вид:');},300);});
+  setTimeout(function(){fail('3D-сцена грузится слишком долго. Можно открыть лёгкий вид:');},15000);
+})();
+</script>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -41,12 +51,12 @@
 <div id="loading"><div><h2>Снег в пустыне</h2><p>Книга ложится на стол…</p><i class="bar"></i></div></div>
 <noscript><p style="position:fixed;inset:auto 0 20px;text-align:center;color:#e9dcc0;z-index:99">Нужен JavaScript. Обычный вид: <a href="wiki.html" style="color:#e0b052">wiki.html</a></p></noscript>
 
-<script src="js/config.js?v=20261220"></script>
-<script src="js/data/world.js?v=20261220"></script>
-<script src="js/data/lands.js?v=20261220"></script>
-<script src="js/data/characters.js?v=20261220"></script>
-<script src="js/data/gallery.js?v=20261220"></script>
-<script src="js/reader.js?v=20261220"></script>
-<script type="module" src="js/book3d.js?v=20261220"></script>
+<script src="js/config.js?v=20261221"></script>
+<script src="js/data/world.js?v=20261221"></script>
+<script src="js/data/lands.js?v=20261221"></script>
+<script src="js/data/characters.js?v=20261221"></script>
+<script src="js/data/gallery.js?v=20261221"></script>
+<script src="js/reader.js?v=20261221"></script>
+<script type="module" src="js/book3d.js?v=20261221"></script>
 </body>
 </html>
