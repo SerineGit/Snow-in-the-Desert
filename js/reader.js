@@ -35,6 +35,7 @@ var TABS=[
  {id:'gallery',short:'Галерея',title:'Галерея',type:'gallery',c:'#2f477a'},
  {id:'map',short:'Карта',title:'Карта мира',type:'map',c:'#2b5a3a'}
 ];
+function LT(){for(var i=0;i<TABS.length;i++)if(TABS[i].id==='lands')return i;return 0;}
 var LANDS=['sever','yug','zapad','vostok','isapir'];
 var LANDNAME={sever:['Север','Вельмарк'],yug:['Юг','Кадар-Ашфар'],zapad:['Запад','Харгун'],vostok:['Восток','Эйрвен'],isapir:['Исапир','на границе двух земель']};
 var hooks={},root,fv,fi,cardsEl,cardsBox,tabsEl;
@@ -215,7 +216,7 @@ function render(){paginate(false);}
 function goPage(id,sec){
   var ti=-1;TABS.forEach(function(T,k){if(T.page===id)ti=k;});
   if(ti>=0){gotoTab(ti,{sec:sec||0,force:true,instant:!!hooks.noflip});return;}
-  if(LANDS.indexOf(id)>=0){gotoTab(1,{pid:id,sec:sec||0,force:true});}
+  if(LANDS.indexOf(id)>=0){gotoTab(LT(),{pid:id,sec:sec||0,force:true});}
 }
 function openChar(id,from){
   var ch=CHARS.filter(function(c){return c.id===id;})[0];if(!ch)return;
@@ -337,8 +338,8 @@ function clearCards(){while(cards.length){var c=cards.pop();c.el.remove();}cards
 function onClick(e){
   var b=e.target.closest('button,a');if(!b)return;
   if(b.classList.contains('tab')){gotoTab(+b.getAttribute('data-t'));return;}
-  if(b.hasAttribute('data-land')){gotoTab(1,{pid:b.getAttribute('data-land'),force:true});return;}
-  if(b.hasAttribute('data-back')){gotoTab(1,{pid:'lands',force:true,instant:true});return;}
+  if(b.hasAttribute('data-land')){gotoTab(LT(),{pid:b.getAttribute('data-land'),force:true});return;}
+  if(b.hasAttribute('data-back')){gotoTab(LT(),{pid:'lands',force:true,instant:true});return;}
   if(b.hasAttribute('data-map')){hooks.openMap&&hooks.openMap();return;}
   if(b.hasAttribute('data-g')){st.grp=b.getAttribute('data-g');st.sp=0;paginate(false);return;}
   if(b.hasAttribute('data-c')){openChar(b.getAttribute('data-c'),b);return;}
