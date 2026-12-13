@@ -84,12 +84,12 @@ function chapterHTML(){
     h+='<header class="chap">'+(land?'<button class="back" data-back="1">‹ Все земли</button>':'<div class="kick">Книга мира</div>')+'<h1>'+esc(P.title)+'</h1>'+orn()+'</header>';
     if(land)h+='<figure class="plate"><img src="assets/img/lands/'+st.pid+'.jpg" alt=""></figure>';
     h+='<p class="lead">'+t(P.lead).h+'</p>';
-    if(P.sections.length>2)h+='<nav class="toc" aria-label="Оглавление"><div class="toch">Оглавление</div>'+P.sections.map(function(s,i){return '<button data-jump="'+i+'"><span>'+esc(s.t)+'</span><i></i></button>';}).join('')+'</nav>';
+    if(P.sections.length>2)h+='<nav class="toc" aria-label="Оглавление"><div class="toch">Оглавление</div>'+P.sections.map(function(s,i){return '<div class="kw"><button data-jump="'+i+'"><span>'+esc(s.t)+'</span><i></i></button></div>';}).join('')+'</nav>';
     P.sections.forEach(function(s,i){h+='<h2 data-sec="'+i+'">'+esc(s.t)+(i>0&&P.sections.length>2?'<button class="tocb" data-top="1">к оглавлению ↑</button>':'')+'</h2>'+s.b.map(block).join('');});
     h+='<div class="fin" aria-hidden="true">❦</div>';
   }else if(T.type==='lands'){
     h='<header class="chap"><div class="kick">Книга мира</div><h1>Земли</h1>'+orn()+'</header><p class="lead">Четыре земли и город-граница между ними. Выберите любую, чтобы читать о ней подробно.</p><div class="landlist">'+
-      LANDS.map(function(id){return '<button class="lc" data-land="'+id+'"><img src="assets/img/lands/'+id+'.jpg" alt=""><span><b>'+LANDNAME[id][0]+'</b><small>'+LANDNAME[id][1]+'</small></span></button>';}).join('')+'</div>'+
+      LANDS.map(function(id){return '<div class="kw"><button class="lc" data-land="'+id+'"><img src="assets/img/lands/'+id+'.jpg" alt=""><span><b>'+LANDNAME[id][0]+'</b><small>'+LANDNAME[id][1]+'</small></span></button></div>';}).join('')+'</div>'+
       '<button class="back" data-map="1">Показать на карте ›</button>';
   }else if(T.type==='chars'){
     var counts={all:CHARS.length};CHARS.forEach(function(c){counts[c.group]=(counts[c.group]||0)+1;});
@@ -110,7 +110,7 @@ function fillLists(){
     list.forEach(function(c){
       var b=document.createElement('button');b.className='crow';b.setAttribute('data-c',c.id);
       b.appendChild(imgFor('assets/img/characters/'+c.id,c.name,'cav'));
-      var s=document.createElement('span');s.innerHTML='<b>'+esc(c.name)+'</b><small>'+esc(c.role)+'</small>';b.appendChild(s);box.appendChild(b);
+      var s=document.createElement('span');s.innerHTML='<b>'+esc(c.name)+'</b><small>'+esc(c.role)+'</small>';b.appendChild(s);var cw=document.createElement('div');cw.className='kw';cw.appendChild(b);box.appendChild(cw);
     });
   }
   var gm=$('#gmas',fi);
@@ -123,7 +123,7 @@ function fillLists(){
       var hd=document.createElement('div');hd.className='agh';hd.setAttribute('data-sec',n0);hd.appendChild(document.createTextNode(S[1]));
       if(n0>0){var tb=document.createElement('button');tb.className='tocb';tb.setAttribute('data-top','1');tb.textContent='к оглавлению ↑';hd.appendChild(tb);}
       gm.appendChild(hd);
-      var gt=$('#gtoc',fi);if(gt){var jb=document.createElement('button');jb.setAttribute('data-jump',n0);jb.innerHTML='<span>'+S[1]+'</span><i></i>';gt.appendChild(jb);}
+      var gt=$('#gtoc',fi);if(gt){var jb=document.createElement('button');jb.setAttribute('data-jump',n0);jb.innerHTML='<span>'+S[1]+'</span><i></i>';var jw=document.createElement('div');jw.className='kw';jw.appendChild(jb);gt.appendChild(jw);}
       n0++;
       var set=document.createElement('div');set.className='gset';
       list.forEach(function(g){

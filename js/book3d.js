@@ -520,11 +520,12 @@ function buildMapView(){
   $('#mz0').onclick=()=>{apply(true);pop.classList.remove('on');};
   $('#mvx').onclick=closeMap;
   vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  vp.addEventListener('dragstart',e=>e.preventDefault());
   const P={};let drag=null,pinch=null,moved=0;
   vp.addEventListener('pointerdown',e=>{P[e.pointerId]=e;moved=0;if(Object.keys(P).length===1)drag={x:e.clientX,y:e.clientY,ox:MV.x,oy:MV.y};else{const k=Object.keys(P).map(i=>P[i]);pinch={d:Math.hypot(k[0].clientX-k[1].clientX,k[0].clientY-k[1].clientY),s:MV.s};drag=null;}});
   vp.addEventListener('pointermove',e=>{if(!P[e.pointerId])return;P[e.pointerId]=e;const k=Object.keys(P).map(i=>P[i]);
     if(k.length>=2&&pinch){const d=Math.hypot(k[0].clientX-k[1].clientX,k[0].clientY-k[1].clientY),r=vp.getBoundingClientRect();zoomAt((pinch.s*d/pinch.d)/MV.s,(k[0].clientX+k[1].clientX)/2-r.left,(k[0].clientY+k[1].clientY)/2-r.top);moved=99;}
-    else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>4){MV.x=drag.ox+dx;MV.y=drag.oy+dy;apply();}}});
+    else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>4){if(!drag.cap){drag.cap=1;try{vp.setPointerCapture(e.pointerId);}catch(_){}}MV.x=drag.ox+dx;MV.y=drag.oy+dy;apply();}}});
   const up=e=>{delete P[e.pointerId];if(Object.keys(P).length<2)pinch=null;if(!Object.keys(P).length)drag=null;};
   vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
   w.addEventListener('click',e=>{
