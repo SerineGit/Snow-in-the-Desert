@@ -104,7 +104,7 @@ h1,h2,h3{font-weight:400}
 .banner{position:relative;margin:0 -28px 40px;padding:72px 28px 56px;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line);
   background:linear-gradient(180deg,rgba(255,255,255,.05),transparent),radial-gradient(700px 300px at 20% 0,var(--glow),transparent)}
 .banner .art{position:absolute;inset:0;background:center/cover;opacity:0;z-index:-1;transition:opacity .8s}
-.banner .art.on{opacity:.38}
+.banner .art.on{opacity:.62}
 .banner .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--bg-a))}
 .banner .in{max-width:1124px;margin:0 auto}
 .banner h1{font:400 clamp(44px,7vw,92px)/1 var(--disp);margin:0 0 14px;color:var(--bone)}
@@ -187,3 +187,4 @@ footer p{margin:6px 0}
 @media(max-width:520px){.flags{grid-template-columns:1fr}}
 
 body{overflow-x:hidden}
+.hero .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,20,.78) 0,rgba(7,9,20,.35) 48%,transparent 75%),linear-gradient(180deg,transparent 70%,var(--ink,#0b0e1a))}
