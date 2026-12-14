@@ -53,7 +53,7 @@ function imgFor(base,label,cls){
 function mount(opts){
   hooks=opts||{};
   root=$('#reader');cardsEl=$('#cards');
-  root.innerHTML='<div class="rh L" id="rhL"></div><div class="rh R" id="rhR"></div><div class="fv" id="fv"><div class="fi" id="fi"></div></div><div class="fo L" id="foL"></div><div class="fo R" id="foR"></div><div class="turnhint" id="turnhint" aria-hidden="true"></div><button class="curl l" id="curlL" aria-label="Предыдущая страница"><i></i></button><button class="curl r" id="curlR" aria-label="Следующая страница"><i></i></button><nav class="tabs" id="tabs" aria-label="Закладки"></nav>';
+  root.innerHTML='<div class="rh L" id="rhL"></div><div class="rh R" id="rhR"></div><div class="fv" id="fv"><div class="fi" id="fi"></div></div><div class="fo L" id="foL"></div><div class="fo R" id="foR"></div><div class="pt" id="pt" aria-hidden="true"></div><div class="turnhint" id="turnhint" aria-hidden="true"></div><button class="curl l" id="curlL" aria-label="Предыдущая страница"><i></i></button><button class="curl r" id="curlR" aria-label="Следующая страница"><i></i></button><nav class="tabs" id="tabs" aria-label="Закладки"></nav>';
   fv=$('#fv');fi=$('#fi');tabsEl=$('#tabs');
   cardsEl.innerHTML='<div class="cback"></div><div class="cbox"></div>';cardsBox=$('.cbox',cardsEl);
   $('.cback',cardsEl).onclick=popCard;
@@ -170,7 +170,7 @@ function paginate(keep,sec){
   };
   run();
 }
-function applySp(){
+function applySp(noInk){
   fi.style.transform='translateX('+(-st.sp*st.cols*geo.pitch)+'px)';
   var T=TABS[st.tab],P=window.PAGES[st.pid],title=(T.type==='page'||(T.type==='lands'&&P&&st.pid!=='lands'))&&P?P.title:T.title;
   var a=st.sp*st.cols+1,b=a+1;
@@ -178,7 +178,7 @@ function applySp(){
   $('#foL').textContent=st.cols===2?'· '+a+' ·':'';$('#foR').textContent=(st.cols===2?(b<=st.pages?'· '+b+' ·':''):'· '+a+' из '+st.pages+' ·');
   $('#curlL').style.display=(st.sp>0||prevTab()>=0)?'block':'none';
   $('#curlR').style.display=(st.sp<st.spreads-1||nextTab()>=0)?'block':'none';
-  fv.classList.remove('in');void fv.offsetWidth;fv.classList.add('in');
+  fv.classList.remove('in');if(!noInk){void fv.offsetWidth;fv.classList.add('in');}
   var th=$('#turnhint');if(th){var more=st.sp<st.spreads-1||nextTab()>=0;var show=more&&!turned&&st.spreads>1;th.textContent=mob()?'Проведите пальцем или нажмите на уголок, чтобы перевернуть страницу':'Нажмите на уголок страницы или стрелку на клавиатуре, чтобы перевернуть страницу';th.classList.toggle('on',show);root.classList.toggle('hinting',show);}
 }
 function nextTab(){for(var i=st.tab+1;i<TABS.length;i++)if(TABS[i].type!=='map')return i;return -1;}
@@ -193,9 +193,41 @@ function turn(dir){
   if(n>=st.spreads){var q=nextTab();if(q>=0)gotoTab(q);return;}
   busy=true;
   var swap=function(){st.sp=n;applySp();root.classList.remove('out');busy=false;};
+  if(!mob()&&st.cols===2&&$('#pt')&&document.body.animate){pageTurn(dir,n);return;}
   root.classList.add('out');
   if(mob()||!hooks.flip){setTimeout(swap,230);}
   else hooks.flip(dir,1).then(swap);
+}
+/* настоящий переворот листа: лист с лицом и оборотом поворачивается вокруг корешка */
+function cl(n){var c=n.cloneNode(true);c.removeAttribute('id');c.classList.remove('in');[].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id');});return c;}
+function snap(){return {fv:cl(fv),rhL:cl($('#rhL')),rhR:cl($('#rhR')),foL:cl($('#foL')),foR:cl($('#foR'))};}
+function div(c,kids){var d=document.createElement('div');d.className=c;(kids||[]).forEach(function(k){d.appendChild(k);});return d;}
+function pageTurn(dir,n){
+  var pt=$('#pt');pt.innerHTML='';
+  var o1=snap(),o2=snap();
+  st.sp=n;applySp(true);
+  var nw=snap();
+  var cov=dir>0?div('cov l',[o1.fv,o1.rhL,o1.foL]):div('cov r',[o1.fv,o1.rhR,o1.foR]);
+  var F=dir>0?o2:nw,B=dir>0?nw:o2;
+  var shF=div('sh f'),shB=div('sh b');
+  var front=div('fc',[div('clp r',[div('stg',[F.fv,F.rhR,F.foR]),shF])]);
+  var back=div('fc b',[div('clp l',[div('stg',[B.fv,B.rhL,B.foL]),shB])]);
+  var lf=div('lf',[front,back]);
+  var csR=div('cs r'),csL=div('cs l');
+  pt.appendChild(cov);pt.appendChild(csR);pt.appendChild(csL);pt.appendChild(lf);
+  var ST=/static/.test(location.search),D=ST?1:950,E='cubic-bezier(.55,.05,.3,1)';
+  var a=dir>0?0:-180,b=dir>0?-180:0,mid='translateZ(46px) rotateY(-90deg)';
+  var kf=[{transform:'rotateY('+a+'deg)'},{transform:mid,offset:.5},{transform:'rotateY('+b+'deg)'}];
+  if(dir<0)kf=[{transform:'rotateY(-180deg)'},{transform:mid,offset:.5},{transform:'rotateY(0deg)'}];
+  var o=function(el,frames){return el.animate(frames,{duration:D,easing:E,fill:'both'});};
+  var up=dir>0;
+  o(shF,up?[{opacity:0},{opacity:.0,offset:.1},{opacity:1}]:[{opacity:1},{opacity:0,offset:.9},{opacity:0}]);
+  o(shB,up?[{opacity:1},{opacity:0,offset:.9},{opacity:0}]:[{opacity:0},{opacity:0,offset:.1},{opacity:1}]);
+  o(csR,up?[{opacity:0},{opacity:.85,offset:.3},{opacity:0}]:[{opacity:0},{opacity:.85,offset:.7},{opacity:0}]);
+  o(csL,up?[{opacity:0},{opacity:.85,offset:.7},{opacity:0}]:[{opacity:0},{opacity:.85,offset:.3},{opacity:0}]);
+  var an=o(lf,kf);
+  var done=function(){pt.innerHTML='';busy=false;};
+  an.onfinish=done;an.oncancel=done;
 }
 function gotoTab(i,opts){
   opts=opts||{};

@@ -276,3 +276,23 @@ body.mob .curl{width:22%;height:11%}
 .mvp,.mvp *{-webkit-user-select:none;user-select:none}
 .mvp img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 .mvp .pin{pointer-events:auto}
+
+/* переворот листа */
+.pt{position:absolute;inset:0;z-index:3;pointer-events:none;perspective:2600px;perspective-origin:50% 45%}
+.pt .cov{position:absolute;inset:0}
+.pt .cov.l{clip-path:inset(0 50% 0 0);background:url(../assets/img/book/page-l.jpg) 0 0/50% 100% no-repeat}
+.pt .cov.r{clip-path:inset(0 0 0 50%);background:url(../assets/img/book/page-r.jpg) 100% 0/50% 100% no-repeat}
+.pt .lf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.pt .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pt .fc.b{transform:rotateY(180deg)}
+.pt .clp{position:absolute;inset:0;overflow:hidden;box-shadow:0 0 18px rgba(30,15,5,.35)}
+.pt .clp.r{background:url(../assets/img/book/page-r.jpg) 0 0/100% 100% no-repeat}
+.pt .clp.l{background:url(../assets/img/book/page-l.jpg) 0 0/100% 100% no-repeat}
+.pt .stg{position:absolute;top:0;height:100%;width:200%}
+.pt .clp.r .stg{left:-100%}.pt .clp.l .stg{left:0}
+.pt .sh{position:absolute;inset:0}
+.pt .sh.f{background:linear-gradient(90deg,rgba(40,20,6,.55),rgba(40,20,6,.08) 55%,rgba(255,240,200,.25))}
+.pt .sh.b{background:linear-gradient(270deg,rgba(40,20,6,.55),rgba(40,20,6,.08) 55%,rgba(255,240,200,.25))}
+.pt .cs{position:absolute;top:0;height:100%;width:50%;opacity:0}
+.pt .cs.r{right:0;background:linear-gradient(90deg,rgba(25,12,3,.55),rgba(25,12,3,0) 60%)}
+.pt .cs.l{left:0;background:linear-gradient(270deg,rgba(25,12,3,.55),rgba(25,12,3,0) 60%)}
