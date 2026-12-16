@@ -134,6 +134,7 @@ function fillLists(){
       });
       gm.appendChild(set);
     });
+    if(!n0){var gt0=$('#gtoc',fi);if(gt0)gt0.remove();var em=document.createElement('p');em.className='lead';em.textContent='Иллюстрации появятся здесь позже.';gm.appendChild(em);}
   }
 }
 function lightbox(g){var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+g.src+'" alt=""><button aria-label="Закрыть">×</button>';d.onclick=function(){d.remove();};document.body.appendChild(d);}
