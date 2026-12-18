@@ -115,11 +115,11 @@ function fillLists(){
   }
   var gm=$('#gmas',fi);
   if(gm){
-    var SETS=[['nia','Ниа'],['amira','Амира'],['calm','Вместе: тихие дни'],['plot','Вместе: события'],['love','Вместе: нежность'],['adult','18+']];
+    var SETS=[['nia','Ниа'],['amira','Амира'],['love','Нежность'],['covers','Обложки'],['chars','Персонажи'],['plot','События'],['adult','18+']];
     var n=0,n0=0;
     SETS.forEach(function(S){
       var list=(window.GALLERY||[]).filter(function(g){return (g.cat||(g.adult?'adult':'love'))===S[0]&&(st.adult||!g.adult);});
-      if(!list.length)return;
+      if(!list.length&&S[0]!=='plot')return;
       var hd=document.createElement('div');hd.className='agh';hd.setAttribute('data-sec',n0);hd.appendChild(document.createTextNode(S[1]));
       if(n0>0){var tb=document.createElement('button');tb.className='tocb';tb.setAttribute('data-top','1');tb.textContent='к оглавлению ↑';hd.appendChild(tb);}
       gm.appendChild(hd);
@@ -129,15 +129,16 @@ function fillLists(){
       list.forEach(function(g){
         var a=document.createElement('a');a.href=g.src;a.className='ph p'+(n%4);
         a.style.setProperty('--r',((((n*37)%9)-4)*.55).toFixed(2)+'deg');n++;
-        var im=new Image();im.src=g.thumb;im.alt=g.title||'Иллюстрация';im.decoding='async';a.appendChild(im);
+        var im=new Image();im.src=g.thumb;im.alt=g.title||'Иллюстрация';im.decoding='async';a.appendChild(im);if(g.title){var cp=document.createElement('span');cp.className='cap';cp.textContent=g.title;a.appendChild(cp);}
         a.onclick=function(e){e.preventDefault();lightbox(g);};set.appendChild(a);
       });
       gm.appendChild(set);
+      if(S[0]==='plot'){var hn=(window.GALLERY_HIDDEN&&window.GALLERY_HIDDEN.plot)||0;var pn=document.createElement('p');pn.className='lead';pn.textContent='Остальные картинки этого раздела скрыты, чтобы не раскрывать сюжет. Они будут появляться здесь по мере событий и раскрытия сюжета'+(hn?' (пока скрыто: '+hn+')':'')+'.';gm.appendChild(pn);}
     });
     if(!n0){var gt0=$('#gtoc',fi);if(gt0)gt0.remove();var em=document.createElement('p');em.className='lead';em.textContent='Иллюстрации появятся здесь позже.';gm.appendChild(em);}
   }
 }
-function lightbox(g){var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+g.src+'" alt=""><button aria-label="Закрыть">×</button>';d.onclick=function(){d.remove();};document.body.appendChild(d);}
+function lightbox(g){var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+g.src+'" alt=""><button aria-label="Закрыть">×</button>'+(g.title?'<p>'+esc(g.title)+'</p>':'');d.onclick=function(){d.remove();};document.body.appendChild(d);}
 
 /* ---------- разбивка на страницы ---------- */
 var geo={pitch:0,cw:0,gap:0};
