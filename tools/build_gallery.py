@@ -13,15 +13,23 @@ os.makedirs(out, exist_ok=True)
 for f in os.listdir(out):
     if f != '.gitkeep': os.remove(os.path.join(out, f))
 exts = ('.png', '.jpg', '.jpeg', '.webp')
-SECTIONS = [('Ниа', 'nia'), ('Амира', 'amira'), ('Нежность', 'love'), ('Обложки', 'covers'),
-            ('Персонажи', 'chars'), ('События', 'plot'), ('18+', 'adult')]
+SECTIONS = [('Персонажи', 'chars'), ('Ниа', 'nia'), ('Амира', 'amira'), ('Нежность', 'love'),
+            ('События', 'plot'), ('18+', 'adult'), ('Обложки', 'covers')]
+# порядок портретов: Амира и Ниа первые, дальше по важности (как в карточках)
+CHAR_ORDER = ['Амира Дам-Кариф', 'Ниа Салхейм', 'Захир', 'Мила', 'Расмия', 'Мансур', 'Юсра Кестра', 'Файсал Нурад',
+              'Малик Рашан', 'Мейв из дома Ашенн', 'Северин', 'Карам', 'Рашид', 'Салим', 'Хасан', 'Сигрун', 'Ингрид', 'Фрея']
+def order(cat, name):
+    if cat == 'chars':
+        st = os.path.splitext(name)[0]
+        return (CHAR_ORDER.index(st) if st in CHAR_ORDER else 99, name)
+    return (0, name)
 openf = os.path.join(root, 'tools/events-open.json')
 opened = set(json.load(open(openf, encoding='utf8'))) if os.path.exists(openf) else set()
 items, n, hidden = [], 0, 0
 for folder, cat in SECTIONS:
     d = os.path.join(src, folder)
     if not os.path.isdir(d): continue
-    for name in sorted(os.listdir(d)):
+    for name in sorted(os.listdir(d), key=lambda x: order(cat, x)):
         p = os.path.join(d, name)
         if not os.path.isfile(p) or not name.lower().endswith(exts): continue
         if cat == 'plot' and name not in opened:

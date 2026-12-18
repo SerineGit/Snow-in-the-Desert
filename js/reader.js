@@ -115,7 +115,7 @@ function fillLists(){
   }
   var gm=$('#gmas',fi);
   if(gm){
-    var SETS=[['nia','Ниа'],['amira','Амира'],['love','Нежность'],['covers','Обложки'],['chars','Персонажи'],['plot','События'],['adult','18+']];
+    var SETS=[['chars','Персонажи'],['nia','Ниа'],['amira','Амира'],['love','Нежность'],['plot','События'],['adult','18+'],['covers','Обложки']];
     var n=0,n0=0;
     SETS.forEach(function(S){
       var list=(window.GALLERY||[]).filter(function(g){return (g.cat||(g.adult?'adult':'love'))===S[0]&&(st.adult||!g.adult);});
