@@ -4,7 +4,7 @@
 Имя файла = подпись (кроме UUID и IMG_...). «События» скрыты: на сайт попадают только файлы,
 перечисленные в tools/events-open.json (список имён файлов). Остальные в репозиторий не кладутся.
 Создаёт уменьшенные копии в assets/img/gallery/ и файл js/data/gallery.js."""
-import sys, os, json, re
+import sys, os, json, re, hashlib
 from PIL import Image
 src = sys.argv[1]
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,7 +35,7 @@ for folder, cat in SECTIONS:
         if cat == 'plot' and name not in opened:
             hidden += 1; continue
         n += 1
-        base = 'p%03d' % n
+        base = 'p%03d-%s' % (n, hashlib.md5(open(p, 'rb').read()).hexdigest()[:6])  # хеш в имени: браузер не подсунет старую картинку из кеша
         im = Image.open(p).convert('RGB')
         big = im.copy(); big.thumbnail((1800, 1800)); big.save(os.path.join(out, base + '.jpg'), quality=84, optimize=True)
         th = im.copy(); th.thumbnail((500, 500)); th.save(os.path.join(out, base + '-t.jpg'), quality=80, optimize=True)
