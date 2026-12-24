@@ -133,7 +133,7 @@ function fillLists(){
         a.onclick=function(e){e.preventDefault();lightbox(g);};set.appendChild(a);
       });
       gm.appendChild(set);
-      if(S[0]==='plot'){var hn=(window.GALLERY_HIDDEN&&window.GALLERY_HIDDEN.plot)||0;var pn=document.createElement('p');pn.className='lead';pn.textContent='Остальные картинки этого раздела скрыты, чтобы не раскрывать сюжет. Они будут появляться здесь по мере событий и раскрытия сюжета'+(hn?' (пока скрыто: '+hn+')':'')+'.';gm.appendChild(pn);}
+      if(S[0]==='plot'){var hn=(window.GALLERY_HIDDEN&&window.GALLERY_HIDDEN.plot)||0;if(hn){var pn=document.createElement('p');pn.className='lead';pn.textContent='Остальные картинки этого раздела скрыты, чтобы не раскрывать сюжет. Они будут появляться здесь по мере событий и раскрытия сюжета'+' (пока скрыто: '+hn+').';gm.appendChild(pn);}}
     });
     if(!n0){var gt0=$('#gtoc',fi);if(gt0)gt0.remove();var em=document.createElement('p');em.className='lead';em.textContent='Иллюстрации появятся здесь позже.';gm.appendChild(em);}
   }
